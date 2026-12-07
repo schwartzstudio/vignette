@@ -1073,7 +1073,8 @@ body:has(#lensSheet.on, #infoSheet.on) .shootwrap{visibility:hidden}
 
 /* ===== welcome, one page: title about two thirds down, button and a light permission hint at the bottom */
 .ob.w{justify-content:flex-start}
-.ob.w .ob-top{flex:2 1 0}
+.ob.w .mark{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);margin:0}
+.ob.w .ob-top{flex:1 1 0}
 .ob.w .ob-gap{flex:1 1 0}
 .ob.w .bot{margin-top:0!important;padding-top:0}
 .ob .hint{display:flex;align-items:center;justify-content:center;gap:7px;margin:0;font:400 12px/1.4 Inter,system-ui,sans-serif;color:var(--mute)}
@@ -1215,7 +1216,7 @@ body:has(#lensSheet.on, #infoSheet.on) .shootwrap{visibility:hidden}
     <div class="ob-gap" aria-hidden="true"></div>
     <div class="bot">
       <button class="cta" id="obStart">Start shooting</button>
-      <p class="hint"><svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="8" width="29" height="20" rx="3"/><path d="M11 8l2-3.5h8L23 8"/><circle cx="17" cy="18" r="5.6"/></svg>Asks for camera and location access</p>
+      <p class="hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5.5c0 4.3-3 7.9-7 9.5-4-1.6-7-5.2-7-9.5V6z"/><path d="M8.8 12.2l2.2 2.2 4.2-4.4"/></svg>Needs camera and location permissions</p>
     </div>
   </section>
 </div>
