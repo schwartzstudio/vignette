@@ -1113,6 +1113,19 @@ body.panel-full .seg.one{margin-top:12px}
 .panel .scr.on{background:var(--tile-on)!important;border-color:var(--tile-line-on)!important}
 /* Screen and Settings: label and buttons at the same height in both panes, however long the screen note runs */
 @media (orientation:portrait){ .pane[data-pane=screen],.pane.set{justify-content:flex-start!important;padding-top:11px!important} }
+
+/* ===== welcome, one page: title centered, button and a light permission hint at the bottom */
+.ob.w{justify-content:flex-start}
+.ob.w .mark{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);margin:0}
+.ob.w .ob-top{flex:1 1 0}
+.ob.w .ob-gap{flex:1 1 0}
+.ob.w .bot{margin-top:0!important;padding-top:0}
+.ob .hint{display:flex;align-items:center;justify-content:center;gap:7px;margin:0;font:400 12px/1.4 Inter,system-ui,sans-serif;color:var(--mute)}
+.ob .hint svg{width:14px;height:14px;flex:none;opacity:.8}
+@media (orientation:landscape) and (max-height:520px){
+  .ob.w{display:flex!important;grid-template-columns:none;grid-template-rows:none}
+  .ob.w .bot{max-width:340px}
+}
 </style>
 </head>
 <body>
@@ -1240,24 +1253,13 @@ body.panel-full .seg.one{margin-top:12px}
 
 <div class="intro" id="intro" data-step="welcome">
   <section class="ob w" aria-label="Welcome">
+    <div class="ob-top" aria-hidden="true"></div>
     <div class="mark"><span class="badge">VIGNETTE</span><span class="sub">Analog Film Camera</span></div>
-    <p class="lede">Shoot with a classic analog film camera, loaded with the film stock of your choice.</p>
-    <div class="fan" id="fan" aria-hidden="true">
-      <figure class="fc l"></figure><figure class="fc r"></figure><figure class="fc c"></figure>
-    </div>
+    <div class="ob-gap" aria-hidden="true"></div>
     <div class="bot">
       <button class="cta" id="obStart">Start shooting</button>
-      <p class="fine"><b>A personal project by Ben Schwartz</b></p>
+      <p class="hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5.5c0 4.3-3 7.9-7 9.5-4-1.6-7-5.2-7-9.5V6z"/><path d="M8.8 12.2l2.2 2.2 4.2-4.4"/></svg>Needs camera and location permissions</p>
     </div>
-  </section>
-  <section class="ob p" aria-label="Permissions">
-    <div class="mark"><span class="badge">VIGNETTE</span><span class="sub">Permissions</span></div>
-    <p class="lede">Allow the app to access a few things before you load your first roll.</p>
-    <ul class="perms">
-      <li><svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="2.5" y="8" width="29" height="20" rx="3"/><path d="M11 8l2-3.5h8L23 8"/><circle cx="17" cy="18" r="5.6"/><circle cx="26.5" cy="12.6" r="1" fill="currentColor"/></svg><div><b>Camera</b><span>For the live viewfinder</span></div></li>
-      <li><svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M30 4L4 15l12 3 3 12z"/></svg><div><b>Location</b><span>For geotagging your frames</span></div></li>
-    </ul>
-    <div class="bot"><button class="cta" id="obGrant">Continue</button><p class="fine">Camera and location are only used on this device</p></div>
   </section>
 </div>
 <input type="file" id="fileIn" accept="image/*" class="hide">
@@ -3361,17 +3363,12 @@ function askGeo(){ return new Promise(res=>{
 async function permState(name){ try{ return (await navigator.permissions.query({name})).state; }catch(e){ return 'unknown'; } }
 $('obStart').onclick = async ()=>{
   ensureAudio(); haptic(4);
-  const cam = await permState('camera');
-  const canCam = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
-  if(canCam && cam!=='granted'){ $('intro').dataset.step='perms'; return; }
-  if(await permState('geolocation')==='granted') watchGeo();
-  chooseSource();
-};
-$('obGrant').onclick = async ()=>{
-  ensureAudio(); const b=$('obGrant'); b.disabled=true;
-  try{ await startCamera('environment'); }catch(e){ camFail(e); }
-  await askGeo();
+  const b=$('obStart'); b.disabled=true;
+  if(navigator.mediaDevices && navigator.mediaDevices.getUserMedia){
+    try{ await startCamera('environment'); }catch(e){ camFail(e); }
+  }
   hideIntro(); b.disabled=false;
+  if(await permState('geolocation')==='granted') watchGeo(); else askGeo();
 };
 permState('geolocation').then(s=>{ if(s==='granted') watchGeo(); });
 restoreRoll();
@@ -3449,7 +3446,6 @@ try{
   if(initGL()){
     buildCounter(); buildDials(); buildADR(); buildLenses(); buildFilmList(); buildScreens(); layout(); syncUI();
     new ResizeObserver(()=>layout()).observe(view);
-    renderHeroes().catch(e=>console.warn(e));
     requestAnimationFrame(loop);
   }
 }catch(e){ console.error(e); toast('Renderer failed to start: '+e.message, 8000); }
