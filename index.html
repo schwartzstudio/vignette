@@ -2955,7 +2955,8 @@ document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState=
    ~42/48ms, mirror return ~96-136ms; splitting at 45.5ms lets slow speeds and Bulb hold the shutter open between
    the curtains. The files download with the page; they're decoded once there's an AudioContext (first touch). */
 const SFX_URLS = {shutter:'sounds/fe2-shutter.wav', wind:'sounds/film-wind.m4a'};
-const SH = {start:0, split:.088, end:.706}   // split in the quiet before the second curtain (~96ms); at .0455 it cut the first curtain off mid-sound, WIND = {start:0};
+// the open/close split sits in the quiet before the second curtain (~96ms); at .0455 it cut the first curtain off mid-sound
+const SH = {start:0, split:.088, end:.706}, WIND = {start:0};
 const sfxBytes = Object.fromEntries(Object.entries(SFX_URLS).map(([k,u])=>[k, fetch(u).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null)]));
 const SFX = {}, sfxDecoding = {};
 function sfx(k){ // the decoded buffer, once; resolves to null if it can't load
