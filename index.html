@@ -3125,7 +3125,7 @@ function nextShotId(){
   try{ localStorage.setItem('fe2.shotId', String(n)); }catch(e){}
   return n;
 }
-const shotLabel = r=>'VIGNETTE_'+String(r.id).padStart(4,'0');
+const shotLabel = r=>'VGN_'+String(r.id).padStart(4,'0');
 function fmtWhen(t){ const d=new Date(t);
   return d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})+' at '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}); }
 function fmtGeo(g){ const f=(v,p,n)=>Math.abs(v).toFixed(4)+'° '+(v>=0?p:n); return f(g.lat,'N','S')+' '+f(g.lon,'E','W'); }
