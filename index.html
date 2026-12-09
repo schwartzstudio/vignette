@@ -1139,6 +1139,10 @@ body:has(#lensSheet.on, #infoSheet.on) .shootwrap{visibility:hidden}
    like the photo info close button. The photo viewer's action bar keeps one plain hairline around its three buttons. */
 .lenschip,.top .adr,.fcwin,.roundbtn,.filmpill,.lb-circ,.sheet .xbtn{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;border:0!important}
 .fcwin,.roundbtn,.lb-circ,.sheet .xbtn{background:var(--hl-12)!important}   /* the lens and film labels stay plain text */
+/* the roll thumbnail keeps only its thin ring, no drop shadow */
+.shootbar .rollbtn{box-shadow:inset 0 0 0 1px var(--hl-28)!important}
+/* the controls close button and the tools button while it shows its close X: flat too */
+.pclose,html body.panel-full .panel .pclose,body.panel-open .ctlbtn{background:var(--hl-12)!important;box-shadow:none!important;border:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .lb-bar{background:var(--glass-bg-pop)!important;-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
   box-shadow:inset 0 0 0 1px var(--hl-18)!important;border:0!important}
 .lb-bar button{background:none!important;box-shadow:none!important}
