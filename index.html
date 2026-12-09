@@ -1199,7 +1199,11 @@ body.panel-full .seg.one{margin-top:12px}
 .vf-bg svg{position:absolute;left:-60px;top:-60px;display:block}
 .vf-word{position:absolute;left:50%;top:calc(var(--sy) - var(--cap) / 2);width:var(--ww);margin-left:calc(var(--ww) / -2);display:flex;flex-direction:column;gap:16px}
 .vf-wm{display:block;width:var(--ww);height:var(--cap);overflow:visible}
-.vf-wm path{fill:#141414}
+.vf-wm path{fill:#d33a2c}
+/* a tilted 35MM chip over the title's top right corner, like a sticker on a film box */
+.vf-chip{position:absolute;right:-6px;top:-22px;z-index:1;display:block;background:#2b2b2b;color:#f2efe8;border-radius:12px;
+  padding:3px 13px 7px;font:700 25px/1 'Barlow Condensed',sans-serif;letter-spacing:.01em;transform:rotate(-7deg);box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.vf-wm,.vf-tag,.vf-chip{will-change:transform,filter}
 .vf-tag{display:block;width:var(--ww);height:22px}
 .vf-tag text{font:600 20px 'Barlow Condensed',sans-serif;fill:#141414}
 .vf-lens{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 74% 64% at 50% 44%,rgba(20,18,15,0) 50%,rgba(20,18,15,.2) 80%,rgba(20,18,15,.5) 100%)}
@@ -1350,8 +1354,8 @@ body.panel-full .seg.one{margin-top:12px}
 <div class="intro vfmode" id="intro" data-step="welcome">
   <section class="ob vf" id="obVf" aria-label="Welcome">
     <div class="vf-glow" aria-hidden="true"></div>
-    <div class="vf-half t"><div class="vf-bg"></div><div class="vf-fg"><div class="vf-word"><svg class="vf-wm" viewBox="14 -701 1986 702" preserveAspectRatio="none" role="img" aria-label="Vignette"><path d="M144-351L144-700L14-700L51 0L273 0L311-700L181-700L181-351C181-242 177-157 172-84L153-84C148-157 144-242 144-351ZM463-700L345-700L345 0L463 0ZM644-617L625-617C620-544 616-459 616-350C616-241 620-156 625-83L644-83C648-146 651-219 652-308L632-308L632-392L768-392L768-83C768-37 730 1 684 1L585 1C539 1 501-37 501-83L501-617C501-663 539-701 585-701L684-701C730-701 768-663 768-617L768-425L651-425C650-499 647-562 644-617ZM956-700L806-700L806 0L928 0C917-166 898-325 886-435L902-435C919-331 947-172 961 0L1111 0L1111-700L989-700C1000-534 1020-375 1031-265L1015-265C999-369 971-528 956-700ZM1151 0L1327 0L1327-84L1270-84L1270-308L1317-308L1317-392L1270-392L1270-616L1327-616L1327-700L1151-700ZM1563-616L1563-700L1337-700L1337-616L1390-616L1390 0L1509 0L1509-616ZM1799-616L1799-700L1573-700L1573-616L1626-616L1626 0L1745 0L1745-616ZM1824 0L2000 0L2000-84L1943-84L1943-308L1990-308L1990-392L1943-392L1943-616L2000-616L2000-700L1824-700Z"/></svg><svg class="vf-tag" role="img" aria-label="Analog Film Camera"><text>ANALOG FILM CAMERA</text></svg></div></div></div>
-    <div class="vf-half b" aria-hidden="true"><div class="vf-bg"></div><div class="vf-fg"><div class="vf-word"><svg class="vf-wm" viewBox="14 -701 1986 702" preserveAspectRatio="none"><path d="M144-351L144-700L14-700L51 0L273 0L311-700L181-700L181-351C181-242 177-157 172-84L153-84C148-157 144-242 144-351ZM463-700L345-700L345 0L463 0ZM644-617L625-617C620-544 616-459 616-350C616-241 620-156 625-83L644-83C648-146 651-219 652-308L632-308L632-392L768-392L768-83C768-37 730 1 684 1L585 1C539 1 501-37 501-83L501-617C501-663 539-701 585-701L684-701C730-701 768-663 768-617L768-425L651-425C650-499 647-562 644-617ZM956-700L806-700L806 0L928 0C917-166 898-325 886-435L902-435C919-331 947-172 961 0L1111 0L1111-700L989-700C1000-534 1020-375 1031-265L1015-265C999-369 971-528 956-700ZM1151 0L1327 0L1327-84L1270-84L1270-308L1317-308L1317-392L1270-392L1270-616L1327-616L1327-700L1151-700ZM1563-616L1563-700L1337-700L1337-616L1390-616L1390 0L1509 0L1509-616ZM1799-616L1799-700L1573-700L1573-616L1626-616L1626 0L1745 0L1745-616ZM1824 0L2000 0L2000-84L1943-84L1943-308L1990-308L1990-392L1943-392L1943-616L2000-616L2000-700L1824-700Z"/></svg><svg class="vf-tag"><text>ANALOG FILM CAMERA</text></svg></div></div></div>
+    <div class="vf-half t"><div class="vf-bg"></div><div class="vf-fg"><div class="vf-word"><span class="vf-chip" aria-hidden="true">35MM</span><svg class="vf-wm" viewBox="14 -701 1986 702" preserveAspectRatio="none" role="img" aria-label="Vignette"><path d="M144-351L144-700L14-700L51 0L273 0L311-700L181-700L181-351C181-242 177-157 172-84L153-84C148-157 144-242 144-351ZM463-700L345-700L345 0L463 0ZM644-617L625-617C620-544 616-459 616-350C616-241 620-156 625-83L644-83C648-146 651-219 652-308L632-308L632-392L768-392L768-83C768-37 730 1 684 1L585 1C539 1 501-37 501-83L501-617C501-663 539-701 585-701L684-701C730-701 768-663 768-617L768-425L651-425C650-499 647-562 644-617ZM956-700L806-700L806 0L928 0C917-166 898-325 886-435L902-435C919-331 947-172 961 0L1111 0L1111-700L989-700C1000-534 1020-375 1031-265L1015-265C999-369 971-528 956-700ZM1151 0L1327 0L1327-84L1270-84L1270-308L1317-308L1317-392L1270-392L1270-616L1327-616L1327-700L1151-700ZM1563-616L1563-700L1337-700L1337-616L1390-616L1390 0L1509 0L1509-616ZM1799-616L1799-700L1573-700L1573-616L1626-616L1626 0L1745 0L1745-616ZM1824 0L2000 0L2000-84L1943-84L1943-308L1990-308L1990-392L1943-392L1943-616L2000-616L2000-700L1824-700Z"/></svg><svg class="vf-tag" role="img" aria-label="Analog Film Camera"><text>ANALOG FILM CAMERA</text></svg></div></div></div>
+    <div class="vf-half b" aria-hidden="true"><div class="vf-bg"></div><div class="vf-fg"><div class="vf-word"><span class="vf-chip" aria-hidden="true">35MM</span><svg class="vf-wm" viewBox="14 -701 1986 702" preserveAspectRatio="none"><path d="M144-351L144-700L14-700L51 0L273 0L311-700L181-700L181-351C181-242 177-157 172-84L153-84C148-157 144-242 144-351ZM463-700L345-700L345 0L463 0ZM644-617L625-617C620-544 616-459 616-350C616-241 620-156 625-83L644-83C648-146 651-219 652-308L632-308L632-392L768-392L768-83C768-37 730 1 684 1L585 1C539 1 501-37 501-83L501-617C501-663 539-701 585-701L684-701C730-701 768-663 768-617L768-425L651-425C650-499 647-562 644-617ZM956-700L806-700L806 0L928 0C917-166 898-325 886-435L902-435C919-331 947-172 961 0L1111 0L1111-700L989-700C1000-534 1020-375 1031-265L1015-265C999-369 971-528 956-700ZM1151 0L1327 0L1327-84L1270-84L1270-308L1317-308L1317-392L1270-392L1270-616L1327-616L1327-700L1151-700ZM1563-616L1563-700L1337-700L1337-616L1390-616L1390 0L1509 0L1509-616ZM1799-616L1799-700L1573-700L1573-616L1626-616L1626 0L1745 0L1745-616ZM1824 0L2000 0L2000-84L1943-84L1943-308L1990-308L1990-392L1943-392L1943-616L2000-616L2000-700L1824-700Z"/></svg><svg class="vf-tag"><text>ANALOG FILM CAMERA</text></svg></div></div></div>
     <div class="vf-lens" aria-hidden="true"></div>
     <div class="vf-seam" aria-hidden="true"></div>
     <div class="vf-ctl">
@@ -3569,13 +3573,18 @@ permState('geolocation').then(s=>{ if(s==='granted') watchGeo(); });
     root.querySelectorAll('.vf-tag').forEach(sv=>{ sv.setAttribute('viewBox',`0 0 ${ww} 22`); const t=sv.firstElementChild; t.setAttribute('x',Math.round((ww-tl)/2)); t.setAttribute('y',17); t.setAttribute('textLength',tl); t.setAttribute('lengthAdjust','spacing'); });
     const g=grain(w,h); bgs.forEach(b=>b.innerHTML=g);
   }
+  const LAYERS=[['.vf-chip',1.6],['.vf-wm',1],['.vf-tag',.45]];
   function render(){
     // past the starting point, turning the wrong way keeps splitting and blurring the image instead of stopping
     const err=Math.max(-1, (TARGET-p)/(TARGET-P0||1)), off=SHIFT*err, f=Math.abs(err);
     const blur=v=>'blur('+(Math.round(v*8)/8).toFixed(3)+'px)';
-    fgs[0].style.transform=`translate3d(${(-off).toFixed(2)}px,0,0)`; fgs[1].style.transform=`translate3d(${off.toFixed(2)}px,0,0)`;
+    // depth: the chip is nearest (splits most), the title is the subject, the subtitle sits further back (splits least);
+    // they all line up at the same point, so the lock is sharp everywhere
+    fgs.forEach((fg,k)=>{ const s=k?1:-1;
+      for(const [sel,depth] of LAYERS){ const e=fg.querySelector(sel); if(!e) continue; const o=s*off*depth;
+        e.style.translate=`${o.toFixed(2)}px 0`; e.style.filter=blur(5*Math.pow(f*depth,1.15)); } });
     bgs[0].style.transform=`translate3d(${(-off/2).toFixed(2)}px,0,0)`; bgs[1].style.transform=`translate3d(${(off/2).toFixed(2)}px,0,0)`;
-    fgs.forEach(e=>e.style.filter=blur(5*Math.pow(f,1.15))); bgs.forEach(e=>e.style.filter=blur(3.2*Math.pow(f,1.15)));
+    bgs.forEach(e=>e.style.filter=blur(3.2*Math.pow(f,1.15)));
     seam.style.opacity=(.7*Math.min(1,f*3)).toFixed(2);
     hint.style.opacity=Math.max(0, 1-Math.abs(p-P0)*1.5).toFixed(2);
     track.style.transform=`translateX(${(p*U).toFixed(1)}px)`;
