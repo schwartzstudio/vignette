@@ -8,6 +8,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="VIGNETTE">
 <meta name="theme-color" content="#0b0b0c">
+<!-- after the first run the welcome is skipped: hide it before the first paint, or it flashes while the page loads -->
+<script>try{if(localStorage.getItem('vignette.onboarded')==='1'&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)document.documentElement.classList.add('returning')}catch(e){}</script>
+<style>html.returning .intro{visibility:hidden!important;opacity:0!important;transition:none!important}</style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -3566,6 +3569,7 @@ restoreRoll();
   $('intro').classList.add('off');
   try{ await startCamera('environment'); hideIntro(); }
   catch(e){ $('intro').classList.remove('off'); }
+  document.documentElement.classList.remove('returning');   // the welcome was hidden from the first paint (see <head>)
 })();
 
 
