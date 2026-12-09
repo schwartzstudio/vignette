@@ -14,7 +14,7 @@
 <title>VIGNETTE: Analog Film Camera</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link id="fontCss" rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;1,700&family=Barlow:ital,wght@0,500;1,500&family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,800&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;1,700&family=Barlow:ital,wght@0,500;1,500&family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,800&display=swap"></noscript>
+<link id="fontCss" rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;1,700&family=Six+Caps&family=Barlow:ital,wght@0,500;1,500&family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,800&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;1,700&family=Six+Caps&family=Barlow:ital,wght@0,500;1,500&family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,800&display=swap"></noscript>
 <style>
 :root{
   --ease-out:cubic-bezier(.25,1,.5,1); --ease-in-out:cubic-bezier(.65,0,.35,1);
@@ -1126,6 +1126,43 @@ body.panel-full .seg.one{margin-top:12px}
   .ob.w{display:flex!important;grid-template-columns:none;grid-template-rows:none}
   .ob.w .bot{max-width:340px}
 }
+
+/* ===== welcome: swipe to focus. The whole screen is a split-image focusing screen; drag to line it up */
+.intro.vfmode{background:#ECE7DC!important;background-image:none!important}
+.ob.vf{display:block;padding:0;overflow:hidden;color:#141414;touch-action:none;-webkit-user-select:none;user-select:none;
+  --sy:42%;--ww:350px;--cap:137px;--fs:190px}
+.vf-glow{position:absolute;inset:0;background:radial-gradient(ellipse 62% 30% at 50% 42%,rgba(255,252,245,.55),rgba(255,252,245,0))}
+.vf-half{position:absolute;inset:0}
+.vf-half.t{clip-path:inset(0 0 calc(100% - var(--sy)) 0)}
+.vf-half.b{clip-path:inset(var(--sy) 0 0 0)}
+.vf-bg,.vf-fg{position:absolute;inset:0;will-change:transform,filter}
+.vf-bg svg{position:absolute;left:-60px;top:-60px;display:block}
+.vf-word{position:absolute;left:50%;top:calc(var(--sy) - var(--cap) / 2);width:var(--ww);margin-left:calc(var(--ww) / -2);display:flex;flex-direction:column;gap:16px}
+.vf-wm{display:block;width:var(--ww);height:var(--cap);overflow:visible}
+.vf-wm text{font-family:'Six Caps',sans-serif;font-size:var(--fs);fill:#141414}
+.vf-tag{display:block;width:var(--ww);height:30px}
+.vf-tag text{font:700 30px 'Barlow Condensed',sans-serif;fill:#141414}
+.vf-lens{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 74% 64% at 50% 44%,rgba(20,18,15,0) 50%,rgba(20,18,15,.2) 80%,rgba(20,18,15,.5) 100%)}
+.vf-seam{position:absolute;left:0;right:0;top:var(--sy);height:1.5px;margin-top:-1px;background:#141414;opacity:.7}
+.vf-ctl{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 34px);display:flex;flex-direction:column;align-items:center;transition:opacity .45s}
+.vf-hint{margin:0 0 8px;font:700 13px/1 'Barlow Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase;transition:opacity .3s}
+.vf-arrow{width:10px;height:6px;fill:#C8562E;margin-bottom:2px}
+.vf-scale{position:relative;display:block;width:100%;max-width:560px;height:60px;padding:0;border:0;background:none;cursor:grab;overflow:hidden;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18%,#000 82%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 18%,#000 82%,transparent 100%)}
+.vf-track{position:absolute;top:0;bottom:0;left:50%;width:0}
+.vf-track i{position:absolute;bottom:0;width:1px;height:7px;margin-left:-.5px;background:#9A958B}
+.vf-track i.mj{height:13px;background:#5B574F}
+.vf-track b{position:absolute;top:24px;transform:translate(-50%,-50%);font:500 15px/1 'Barlow Condensed',sans-serif;color:#141414;white-space:nowrap}
+.vf-index{position:absolute;left:50%;bottom:0;width:2px;height:17px;margin-left:-1px;border-radius:1px 1px 0 0;background:#E2352F}
+.vf-scale:focus-visible{outline:none}
+.vf-scale:focus-visible .vf-index{width:4px;margin-left:-2px}
+.ob.vf .bot{position:absolute;left:24px;right:24px;width:auto;box-sizing:border-box;padding:0!important;bottom:calc(env(safe-area-inset-bottom) + 28px);max-width:420px;margin:0 auto!important;display:flex;flex-direction:column;gap:10px;
+  opacity:0;transform:translateY(8px);transition:opacity .55s .25s,transform .55s .25s var(--ease-out)}
+.ob.vf .cta{width:100%;height:52px;border-radius:26px;background:#141414!important;box-shadow:none;color:#F3F0E8;font:700 20px/1 'Barlow Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.ob.vf .hint{display:block;margin:0;text-align:center;font:600 13px/1.4 'Barlow Condensed',sans-serif;letter-spacing:.04em;color:#141414}
+.ob.vf.locked .bot{opacity:1;transform:none}
+.ob.vf.locked .vf-ctl{opacity:0;pointer-events:none}
+.ob.vf.locked{touch-action:auto}
 </style>
 </head>
 <body>
@@ -1251,14 +1288,21 @@ body.panel-full .seg.one{margin-top:12px}
   </div>
 </div>
 
-<div class="intro" id="intro" data-step="welcome">
-  <section class="ob w" aria-label="Welcome">
-    <div class="ob-top" aria-hidden="true"></div>
-    <div class="mark"><span class="badge">VIGNETTE</span><span class="sub">Analog Film Camera</span></div>
-    <div class="ob-gap" aria-hidden="true"></div>
-    <div class="bot">
+<div class="intro vfmode" id="intro" data-step="welcome">
+  <section class="ob vf" id="obVf" aria-label="Welcome">
+    <div class="vf-glow" aria-hidden="true"></div>
+    <div class="vf-half t"><div class="vf-bg"></div><div class="vf-fg"><div class="vf-word"><svg class="vf-wm" role="img" aria-label="Vignette"><text>VIGNETTE</text></svg><svg class="vf-tag" role="img" aria-label="Analog Film Camera"><text>ANALOG FILM CAMERA</text></svg></div></div></div>
+    <div class="vf-half b" aria-hidden="true"><div class="vf-bg"></div><div class="vf-fg"><div class="vf-word"><svg class="vf-wm"><text>VIGNETTE</text></svg><svg class="vf-tag"><text>ANALOG FILM CAMERA</text></svg></div></div></div>
+    <div class="vf-lens" aria-hidden="true"></div>
+    <div class="vf-seam" aria-hidden="true"></div>
+    <div class="vf-ctl">
+      <p class="vf-hint" aria-hidden="true">Drag to focus</p>
+      <svg class="vf-arrow" viewBox="0 0 10 6" aria-hidden="true"><polygon points="0,0 10,0 5,6"/></svg>
+      <button class="vf-scale" id="vfScale" aria-label="Focus distance. Drag sideways or use the arrow keys to focus"><span class="vf-track" aria-hidden="true"></span><i class="vf-index" aria-hidden="true"></i></button>
+    </div>
+    <div class="bot" inert>
       <button class="cta" id="obStart">Start shooting</button>
-      <p class="hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5.5c0 4.3-3 7.9-7 9.5-4-1.6-7-5.2-7-9.5V6z"/><path d="M8.8 12.2l2.2 2.2 4.2-4.4"/></svg>Needs camera and location permissions</p>
+      <p class="hint">Needs camera and location permissions</p>
     </div>
   </section>
 </div>
@@ -3371,6 +3415,78 @@ $('obStart').onclick = async ()=>{
   if(await permState('geolocation')==='granted') watchGeo(); else askGeo();
 };
 permState('geolocation').then(s=>{ if(s==='granted') watchGeo(); });
+
+// welcome: drag to pull focus. The image is split like the FE2's focusing screen: top half one way, bottom the other.
+// The far grain moves half as much as the type, and the lens vignette stays put.
+(function(){
+  const root=$('obVf'); if(!root) return;
+  const halves=[...root.querySelectorAll('.vf-half')], bgs=halves.map(h=>h.querySelector('.vf-bg')), fgs=halves.map(h=>h.querySelector('.vf-fg'));
+  const seam=root.querySelector('.vf-seam'), hint=root.querySelector('.vf-hint'), track=root.querySelector('.vf-track'), scale=$('vfScale'), bot=root.querySelector('.bot');
+  const U=38, SHIFT=46, TONES=['#DDD7CB','#D0C9BC','#F7F3EB','#BDB6A8'];
+  const TARGET=12*(1-TARGET_INV/FOCUS_MAX_INV), P0=Math.max(0, TARGET-5.9);
+  let p=P0, locked=false, drag=null, anim=0;
+
+  function grain(w,h){
+    let sd=7; const rnd=()=>{ sd|=0; sd=sd+0x6D2B79F5|0; let t=Math.imul(sd^sd>>>15,1|sd); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; };
+    const P=3, W=w+120, H=h+120, d=TONES.map(()=>'');
+    for(let y=0;y<H;y+=P) for(let x=0;x<W;x+=P){ if(rnd()>=.09) continue; const q=rnd(); d[q<.06?3:Math.floor(q*2.99)]+=`M${x} ${y}h${P}v${P}h-${P}z`; }
+    return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" shape-rendering="crispEdges">${d.map((v,k)=>`<path d="${v}" fill="${TONES[k]}"/>`).join('')}</svg>`;
+  }
+  function buildScale(){
+    const items=focusItems(); let h='';
+    const at=pos=>(-pos*U).toFixed(1)+'px';
+    const tick=(pos,mj)=>{ h+=`<i class="${mj?'mj':''}" style="left:${at(pos)}"></i>`; };
+    items.forEach((it,k)=>{ tick(it.pos,true); h+=`<b style="left:${at(it.pos)}">${it.l}</b>`;
+      if(k<items.length-1){ const a=it.pos, b=items[k+1].pos, n=Math.max(1,Math.round((b-a)*U/11)); for(let j=1;j<n;j++) tick(a+(b-a)*j/n,false); } });
+    track.innerHTML=h;
+  }
+  async function layout(){
+    const w=root.clientWidth, h=root.clientHeight, ww=Math.min(w-40, 420);
+    const sy=Math.round(h*.417);
+    root.style.setProperty('--sy', sy+'px'); root.style.setProperty('--ww', ww+'px');
+    try{ await Promise.race([document.fonts.load('100px "Six Caps"'), new Promise(r=>setTimeout(r,1500))]); }catch(e){}
+    const ctx=document.createElement('canvas').getContext('2d'); ctx.font='100px "Six Caps"';
+    const m=ctx.measureText('VIGNETTE'), fs=100*ww/m.width, cap=(m.actualBoundingBoxAscent||72)*fs/100;
+    root.style.setProperty('--fs', fs.toFixed(2)+'px'); root.style.setProperty('--cap', cap.toFixed(1)+'px');
+    root.querySelectorAll('.vf-wm').forEach(sv=>{ sv.setAttribute('viewBox',`0 0 ${ww} ${cap.toFixed(1)}`); const t=sv.firstElementChild; t.setAttribute('x',0); t.setAttribute('y',cap.toFixed(1)); });
+    root.querySelectorAll('.vf-tag').forEach(sv=>{ sv.setAttribute('viewBox',`0 0 ${ww} 30`); const t=sv.firstElementChild; t.setAttribute('x',0); t.setAttribute('y',25); t.setAttribute('textLength',ww); t.setAttribute('lengthAdjust','spacing'); });
+    const g=grain(w,h); bgs.forEach(b=>b.innerHTML=g);
+  }
+  function render(){
+    const err=Math.max(-1, Math.min(1, (TARGET-p)/(TARGET-P0||1))), off=SHIFT*err, f=Math.abs(err);
+    const blur=v=>'blur('+(Math.round(v*8)/8).toFixed(3)+'px)';
+    fgs[0].style.transform=`translate3d(${(-off).toFixed(2)}px,0,0)`; fgs[1].style.transform=`translate3d(${off.toFixed(2)}px,0,0)`;
+    bgs[0].style.transform=`translate3d(${(-off/2).toFixed(2)}px,0,0)`; bgs[1].style.transform=`translate3d(${(off/2).toFixed(2)}px,0,0)`;
+    fgs.forEach(e=>e.style.filter=blur(5*Math.pow(f,1.15))); bgs.forEach(e=>e.style.filter=blur(3.2*Math.pow(f,1.15)));
+    seam.style.opacity=(.7*Math.min(1,f*3)).toFixed(2);
+    hint.style.opacity=Math.max(0, 1-Math.abs(p-P0)*1.5).toFixed(2);
+    track.style.transform=`translateX(${(p*U).toFixed(1)}px)`;
+    scale.setAttribute('aria-valuetext', focusText(p));
+  }
+  function lock(){
+    locked=true; p=TARGET; drag=null; cancelAnimationFrame(anim); render(); haptic(18);
+    root.classList.add('locked'); bot.inert=false;
+  }
+  function setP(v){
+    if(locked) return; v=Math.max(0, Math.min(12, v));
+    if(Math.round(v)!==Math.round(p)) haptic(4);
+    p=v; if(Math.abs(p-TARGET)<.06) lock(); else render();
+  }
+  function settle(){
+    const p0=p; if(Math.abs(p0-TARGET)>.45) return;
+    const t0=performance.now();
+    const tick=now=>{ const k=Math.min(1,(now-t0)/220); if(k>=1) return lock(); p=p0+(TARGET-p0)*(1-Math.pow(1-k,3)); render(); anim=requestAnimationFrame(tick); };
+    anim=requestAnimationFrame(tick);
+  }
+  root.addEventListener('pointerdown', e=>{ if(locked || e.target.closest('.bot')) return; cancelAnimationFrame(anim); drag={x:e.clientX, p}; try{ root.setPointerCapture(e.pointerId); }catch(_){} });
+  root.addEventListener('pointermove', e=>{ if(drag) setP(drag.p + (e.clientX-drag.x)/U); });
+  const end=()=>{ if(!drag) return; drag=null; settle(); };
+  root.addEventListener('pointerup', end); root.addEventListener('pointercancel', end);
+  scale.addEventListener('keydown', e=>{ if(e.key==='ArrowRight'){ e.preventDefault(); setP(p+.25); } else if(e.key==='ArrowLeft'){ e.preventDefault(); setP(p-.25); } });
+  buildScale(); render(); layout();
+  let rz=0; window.addEventListener('resize', ()=>{ clearTimeout(rz); rz=setTimeout(layout,150); });
+  if(reduceMotion()) lock();
+})();
 restoreRoll();
 // after the first run, skip the welcome and go straight to the camera; fall back to the welcome if it can't start
 (async ()=>{
