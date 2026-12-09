@@ -1109,6 +1109,9 @@ body:has(#lensSheet.on, #infoSheet.on) .shootwrap{visibility:hidden}
 @media (orientation:portrait){
   .stage::before{content:"";position:absolute;left:0;right:0;top:0;height:env(safe-area-inset-top);background:#000;z-index:5;pointer-events:none}
   .top .lenschip{text-shadow:0 1px 3px rgba(0,0,0,.7),0 0 10px rgba(0,0,0,.35)}
+  /* the lens label: the same size and the same 22px inset as m/ft and the f-number below */
+  .top .lenschip{font-size:17px!important;margin-left:8px!important}
+  .top .lenschip span{font-size:inherit!important}
 }
 /* portrait, like the iPhone camera: the live view fills the screen and the top bar and the bottom controls are
    see-through dark bands over it, so the frame sits between them without anything solid around it */
