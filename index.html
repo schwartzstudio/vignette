@@ -1188,58 +1188,45 @@ body.panel-full .seg.one{margin-top:12px}
 }
 
 /* ===== welcome: swipe to focus. The whole screen is a split-image focusing screen; drag to line it up */
-.intro.vfmode{background:#ECE7DC!important;background-image:none!important}
-.ob.vf{display:block;padding:0;overflow:hidden;color:#141414;touch-action:none;-webkit-user-select:none;user-select:none;
+.intro.vfmode{background:#0b0b0b!important;background-image:none!important}
+.ob.vf{display:block;padding:0;overflow:hidden;background:#0b0b0b;color:#ece7dc;touch-action:none;-webkit-user-select:none;user-select:none;
   --sy:42%;--ww:350px;--cap:137px;--fs:190px}
-.vf-glow{position:absolute;inset:0;background:radial-gradient(ellipse 62% 30% at 50% 42%,rgba(255,252,245,.55),rgba(255,252,245,0))}
 .vf-half{position:absolute;inset:0}
 .vf-half.t{clip-path:inset(0 0 calc(100% - var(--sy)) 0)}
 .vf-half.b{clip-path:inset(var(--sy) 0 0 0)}
 .vf-bg,.vf-fg{position:absolute;inset:0;will-change:transform,filter}
+.vf-bg{opacity:.35}
 .vf-bg svg{position:absolute;left:-60px;top:-60px;display:block}
 .vf-word{position:absolute;left:50%;top:calc(var(--sy) - var(--cap) / 2);width:var(--ww);margin-left:calc(var(--ww) / -2);display:flex;flex-direction:column;gap:16px}
 .vf-wm{display:block;width:var(--ww);height:var(--cap);overflow:visible}
 .vf-wm path{fill:#d33a2c}
-/* a tilted 35MM chip over the title's top right corner, like a sticker on a film box */
-.vf-chip{position:absolute;right:2px;top:-22px;z-index:1;display:block;background:#2b2b2b;color:#f2efe8;border-radius:12px;
-  padding:3px 13px 7px;font:700 25px/1 'Barlow Condensed',sans-serif;letter-spacing:.01em;transform:rotate(-7deg);box-shadow:0 2px 6px rgba(0,0,0,.18)}
+/* a tilted 35MM chip over the title's top right corner, like a sticker on a film box; its right edge lines up with the last E */
+.vf-chip{position:absolute;right:2px;top:-22px;z-index:1;display:block;background:#1b9e93;color:#141414;border-radius:12px;
+  padding:4.4px 13px 5.6px;font:700 25px/1 'Barlow Condensed',sans-serif;letter-spacing:.01em;transform:rotate(-7deg);box-shadow:0 2px 8px rgba(0,0,0,.5)}
 .vf-wm,.vf-tag,.vf-chip{will-change:transform,filter}
 .vf-tag{display:block;width:var(--ww);height:22px}
-.vf-tag text{font:600 20px 'Barlow Condensed',sans-serif;fill:#141414}
+.vf-tag text{font:600 20px 'Barlow Condensed',sans-serif;fill:#fbb616}
 .vf-lens{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 74% 64% at 50% 44%,rgba(20,18,15,0) 50%,rgba(20,18,15,.2) 80%,rgba(20,18,15,.5) 100%)}
-.vf-seam{position:absolute;left:0;right:0;top:var(--sy);height:1.5px;margin-top:-1px;background:#141414;opacity:.7}
+.vf-seam{position:absolute;left:0;right:0;top:var(--sy);height:1.5px;margin-top:-1px;background:#ece7dc;opacity:.7}
 .vf-ctl{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 34px);display:flex;flex-direction:column;align-items:center;transition:opacity .45s}
 .vf-hint{margin:0 0 8px;font:700 13px/1 'Barlow Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase;transition:opacity .3s}
 .vf-arrow{width:10px;height:6px;fill:#C8562E;margin-bottom:2px}
 .vf-scale{position:relative;display:block;width:100%;max-width:560px;height:60px;padding:0;border:0;background:none;cursor:grab;overflow:hidden;
   -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18%,#000 82%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 18%,#000 82%,transparent 100%)}
 .vf-track{position:absolute;top:0;bottom:0;left:50%;width:0}
-.vf-track i{position:absolute;bottom:0;width:1px;height:7px;margin-left:-.5px;background:#9A958B}
-.vf-track i.mj{height:13px;background:#5B574F}
-.vf-track b{position:absolute;top:24px;transform:translate(-50%,-50%);font:500 15px/1 'Barlow Condensed',sans-serif;color:#141414;white-space:nowrap}
+.vf-track i{position:absolute;bottom:0;width:1px;height:7px;margin-left:-.5px;background:#6d6962}
+.vf-track i.mj{height:13px;background:#a9a49a}
+.vf-track b{position:absolute;top:24px;transform:translate(-50%,-50%);font:500 15px/1 'Barlow Condensed',sans-serif;color:#ece7dc;white-space:nowrap}
 .vf-index{position:absolute;left:50%;bottom:0;width:2px;height:17px;margin-left:-1px;border-radius:1px 1px 0 0;background:#E2352F}
 .vf-scale:focus-visible{outline:none}
 .vf-scale:focus-visible .vf-index{width:4px;margin-left:-2px}
 .ob.vf .bot{position:absolute;left:24px;right:24px;width:auto;box-sizing:border-box;padding:0!important;bottom:calc(env(safe-area-inset-bottom) + 28px);max-width:420px;margin:0 auto!important;display:flex;flex-direction:column;gap:10px;
   opacity:0;transform:translateY(8px);transition:opacity .55s .25s,transform .55s .25s var(--ease-out)}
-.ob.vf .cta{width:100%;height:52px;border-radius:26px;background:#141414!important;box-shadow:none;color:#F3F0E8;font:700 20px/1 'Barlow Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase}
-.ob.vf .hint{display:block;margin:0;text-align:center;font:600 13px/1.4 'Barlow Condensed',sans-serif;letter-spacing:.04em;color:#141414}
+.ob.vf .cta{width:100%;height:52px;border-radius:26px;background:#ece7dc!important;box-shadow:none;color:#141414;font:700 20px/1 'Barlow Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.ob.vf .hint{display:block;margin:0;text-align:center;font:600 13px/1.4 'Barlow Condensed',sans-serif;letter-spacing:.04em;color:#a9a49a}
 .ob.vf.locked .bot{opacity:1;transform:none}
 .ob.vf.locked .vf-ctl{opacity:0;pointer-events:none}
 .ob.vf.locked{touch-action:auto}
-/* ===== welcome on black: red title, Kodak yellow chip, light text and controls; the paper grain stays, faint, as film grain */
-.ob.vf{background:#0b0b0b;color:#ece7dc}
-.ob.vf .vf-bg{opacity:.35}
-.ob.vf .vf-glow{display:none}
-.ob.vf .vf-seam{background:#ece7dc}
-.ob.vf .vf-tag text{fill:#fbb616}
-.ob.vf .vf-chip{background:#1b9e93;color:#141414;padding:4.4px 13px 5.6px;box-shadow:0 2px 8px rgba(0,0,0,.5)}
-.ob.vf .vf-track i{background:#6d6962}
-.ob.vf .vf-track i.mj{background:#a9a49a}
-.ob.vf .vf-track b{color:#ece7dc}
-.ob.vf .vf-hint{color:#ece7dc}
-.ob.vf .cta{background:#ece7dc!important;color:#141414}
-.ob.vf .hint{color:#a9a49a}
 </style>
 </head>
 <body>
@@ -1366,9 +1353,8 @@ body.panel-full .seg.one{margin-top:12px}
 
 <div class="intro vfmode" id="intro" data-step="welcome">
   <section class="ob vf" id="obVf" aria-label="Welcome">
-    <div class="vf-glow" aria-hidden="true"></div>
-    <div class="vf-half t"><div class="vf-bg"></div><div class="vf-fg"><div class="vf-word"><span class="vf-chip" aria-hidden="true">35MM</span><svg class="vf-wm" viewBox="14 -701 1986 702" preserveAspectRatio="none" role="img" aria-label="Vignette"><path d="M144-351L144-700L14-700L51 0L273 0L311-700L181-700L181-351C181-242 177-157 172-84L153-84C148-157 144-242 144-351ZM463-700L345-700L345 0L463 0ZM644-617L625-617C620-544 616-459 616-350C616-241 620-156 625-83L644-83C648-146 651-219 652-308L632-308L632-392L768-392L768-83C768-37 730 1 684 1L585 1C539 1 501-37 501-83L501-617C501-663 539-701 585-701L684-701C730-701 768-663 768-617L768-425L651-425C650-499 647-562 644-617ZM956-700L806-700L806 0L928 0C917-166 898-325 886-435L902-435C919-331 947-172 961 0L1111 0L1111-700L989-700C1000-534 1020-375 1031-265L1015-265C999-369 971-528 956-700ZM1151 0L1327 0L1327-84L1270-84L1270-308L1317-308L1317-392L1270-392L1270-616L1327-616L1327-700L1151-700ZM1563-616L1563-700L1337-700L1337-616L1390-616L1390 0L1509 0L1509-616ZM1799-616L1799-700L1573-700L1573-616L1626-616L1626 0L1745 0L1745-616ZM1824 0L2000 0L2000-84L1943-84L1943-308L1990-308L1990-392L1943-392L1943-616L2000-616L2000-700L1824-700Z"/></svg><svg class="vf-tag" role="img" aria-label="Analog Film Camera"><text>ANALOG FILM CAMERA</text></svg></div></div></div>
-    <div class="vf-half b" aria-hidden="true"><div class="vf-bg"></div><div class="vf-fg"><div class="vf-word"><span class="vf-chip" aria-hidden="true">35MM</span><svg class="vf-wm" viewBox="14 -701 1986 702" preserveAspectRatio="none"><path d="M144-351L144-700L14-700L51 0L273 0L311-700L181-700L181-351C181-242 177-157 172-84L153-84C148-157 144-242 144-351ZM463-700L345-700L345 0L463 0ZM644-617L625-617C620-544 616-459 616-350C616-241 620-156 625-83L644-83C648-146 651-219 652-308L632-308L632-392L768-392L768-83C768-37 730 1 684 1L585 1C539 1 501-37 501-83L501-617C501-663 539-701 585-701L684-701C730-701 768-663 768-617L768-425L651-425C650-499 647-562 644-617ZM956-700L806-700L806 0L928 0C917-166 898-325 886-435L902-435C919-331 947-172 961 0L1111 0L1111-700L989-700C1000-534 1020-375 1031-265L1015-265C999-369 971-528 956-700ZM1151 0L1327 0L1327-84L1270-84L1270-308L1317-308L1317-392L1270-392L1270-616L1327-616L1327-700L1151-700ZM1563-616L1563-700L1337-700L1337-616L1390-616L1390 0L1509 0L1509-616ZM1799-616L1799-700L1573-700L1573-616L1626-616L1626 0L1745 0L1745-616ZM1824 0L2000 0L2000-84L1943-84L1943-308L1990-308L1990-392L1943-392L1943-616L2000-616L2000-700L1824-700Z"/></svg><svg class="vf-tag"><text>ANALOG FILM CAMERA</text></svg></div></div></div>
+    <div class="vf-half t"><div class="vf-bg"></div><div class="vf-fg"><div class="vf-word"><span class="vf-chip" aria-hidden="true">35MM</span><svg class="vf-wm" viewBox="0 0 1541.0 700" preserveAspectRatio="none" role="img" aria-label="Vignette"><path d="M29.0 700H212.0L241.0 0H132.0L125.0 350V609H117.0V350L110.0 0H0.0ZM255.0 0V700H356.0V0ZM429.0 700H480.0C501.0 700 514.0 687 514.0 666V659H520.0V666C520.0 687 533.0 700 554.0 700H593.0V278H489.0V359H495.0V626H482.0V83H492.0V268H593.0V48C593.0 18 575.0 0 545.0 0H429.0C399.0 0 381.0 18 381.0 48V652C381.0 682 399.0 700 429.0 700ZM618.0 0V700H713.0L703.0 321H711.0L735.0 700H843.0V0H748.0L763.0 379H755.0L726.0 0ZM868.0 0V700H1010.0V617H969.0V367H1005.0V286H969.0V83H1010.0V0ZM1200.0 0H1019.0V81H1059.0V700H1160.0V81H1200.0ZM1390.0 0H1209.0V81H1249.0V700H1350.0V81H1390.0ZM1399.0 0V700H1541.0V617H1500.0V367H1536.0V286H1500.0V83H1541.0V0Z"/></svg><svg class="vf-tag" role="img" aria-label="Analog Film Camera"><text>ANALOG FILM CAMERA</text></svg></div></div></div>
+    <div class="vf-half b" aria-hidden="true"><div class="vf-bg"></div><div class="vf-fg"><div class="vf-word"><span class="vf-chip" aria-hidden="true">35MM</span><svg class="vf-wm" viewBox="0 0 1541.0 700" preserveAspectRatio="none"><path d="M29.0 700H212.0L241.0 0H132.0L125.0 350V609H117.0V350L110.0 0H0.0ZM255.0 0V700H356.0V0ZM429.0 700H480.0C501.0 700 514.0 687 514.0 666V659H520.0V666C520.0 687 533.0 700 554.0 700H593.0V278H489.0V359H495.0V626H482.0V83H492.0V268H593.0V48C593.0 18 575.0 0 545.0 0H429.0C399.0 0 381.0 18 381.0 48V652C381.0 682 399.0 700 429.0 700ZM618.0 0V700H713.0L703.0 321H711.0L735.0 700H843.0V0H748.0L763.0 379H755.0L726.0 0ZM868.0 0V700H1010.0V617H969.0V367H1005.0V286H969.0V83H1010.0V0ZM1200.0 0H1019.0V81H1059.0V700H1160.0V81H1200.0ZM1390.0 0H1209.0V81H1249.0V700H1350.0V81H1390.0ZM1399.0 0V700H1541.0V617H1500.0V367H1536.0V286H1500.0V83H1541.0V0Z"/></svg><svg class="vf-tag"><text>ANALOG FILM CAMERA</text></svg></div></div></div>
     <div class="vf-lens" aria-hidden="true"></div>
     <div class="vf-seam" aria-hidden="true"></div>
     <div class="vf-ctl">
@@ -3577,9 +3563,9 @@ permState('geolocation').then(s=>{ if(s==='granted') watchGeo(); });
     const w=root.clientWidth, h=root.clientHeight, ww=Math.min(w-40, 420);
     const sy=Math.round(h*.417);
     root.style.setProperty('--sy', sy+'px'); root.style.setProperty('--ww', ww+'px');
-    // the wordmark is VIGNETTE set in Krisha (SIL Open Font License) and outlined to a path, so no font file loads;
-    // it spans the title width, and its height follows from the outline's proportions (1986 x 702 units)
-    const cap=ww*702/1986;
+    // the wordmark is VIGNETTE set in Supertall Bold (Colt Type Co, licensed for logo use) and outlined to a path,
+    // so no font file ships; spacing is hand set. It spans the title width; height follows the outline (1541.0 x 700 units)
+    const cap=ww*700/1541.0;
     root.style.setProperty('--cap', cap.toFixed(1)+'px');
     // the subtitle is smaller and inset (62% of the title's width, centered) so it doesn't compete with the name
     const tl=Math.round(ww*.62);
