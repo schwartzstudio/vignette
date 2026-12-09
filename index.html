@@ -1125,7 +1125,7 @@ body:has(#lensSheet.on, #infoSheet.on) .shootwrap{visibility:hidden}
   /* the bar is see-through now, so the scale fades out at its ends with a mask (pinned to the bar, not the moving track) */
   .focusH.over::before,.focusH.over::after{display:none}
   /* a mask only covers the element's own box, so pad the track out past its first and last marks (the children slide back) */
-  .focusH.over .dial-track{padding:0 60px;margin-left:-60px;
+  .focusH.over .dial-track{padding:0 60px;margin-left:-60px;box-sizing:content-box;
     -webkit-mask:linear-gradient(90deg,transparent 0 84px,#000 116px,#000 calc(100% - 116px),transparent calc(100% - 84px)) calc(var(--off,0px) + 60px) 0/var(--rw,100%) 100% no-repeat;
     mask:linear-gradient(90deg,transparent 0 84px,#000 116px,#000 calc(100% - 116px),transparent calc(100% - 84px)) calc(var(--off,0px) + 60px) 0/var(--rw,100%) 100% no-repeat}
   .focusH.over .dial-track > *{translate:60px 0}
@@ -1152,6 +1152,13 @@ body:has(#lensSheet.on, #infoSheet.on) .shootwrap{visibility:hidden}
   .focusV .unitbtn{border:0!important;background:none!important;box-shadow:none!important;width:auto!important;height:40px!important;min-width:24px;padding:0!important;
     font:600 17px/1 var(--num)!important;letter-spacing:.02em;bottom:2px!important}   /* centered 22px from the bottom, like the f-number from the top */
   .focusV .apbtn{font-size:17px!important;top:0!important}
+  /* fade the scale out at both ends with a mask, as in portrait, so it never runs behind the two labels
+     (the old fade was a band of background color that the numbers and ticks were drawn on top of) */
+  .dial.vert::after{display:none!important}
+  .focusV .dial-track{padding:60px 0;margin-top:-60px;box-sizing:content-box;
+    -webkit-mask:linear-gradient(180deg,transparent 0 50px,#000 80px,#000 calc(100% - 80px),transparent calc(100% - 50px)) 0 calc(var(--off,0px) + 60px)/100% var(--rw,100%) no-repeat;
+    mask:linear-gradient(180deg,transparent 0 50px,#000 80px,#000 calc(100% - 80px),transparent calc(100% - 50px)) 0 calc(var(--off,0px) + 60px)/100% var(--rw,100%) no-repeat}
+  .focusV .dial-track > *{translate:0 60px}
   .top .lenschip{font-size:17px!important}
   .top .lenschip span{font-size:inherit!important}
 }
