@@ -1200,8 +1200,8 @@ body.panel-full .seg.one{margin-top:12px}
 .vf-word{position:absolute;left:50%;top:calc(var(--sy) - var(--cap) / 2);width:var(--ww);margin-left:calc(var(--ww) / -2);display:flex;flex-direction:column;gap:16px}
 .vf-wm{display:block;width:var(--ww);height:var(--cap);overflow:visible}
 .vf-wm text{font-family:'Six Caps',sans-serif;font-size:var(--fs);fill:#141414}
-.vf-tag{display:block;width:var(--ww);height:30px}
-.vf-tag text{font:700 30px 'Barlow Condensed',sans-serif;fill:#141414}
+.vf-tag{display:block;width:var(--ww);height:22px}
+.vf-tag text{font:600 20px 'Barlow Condensed',sans-serif;fill:#141414}
 .vf-lens{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 74% 64% at 50% 44%,rgba(20,18,15,0) 50%,rgba(20,18,15,.2) 80%,rgba(20,18,15,.5) 100%)}
 .vf-seam{position:absolute;left:0;right:0;top:var(--sy);height:1.5px;margin-top:-1px;background:#141414;opacity:.7}
 .vf-ctl{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 34px);display:flex;flex-direction:column;align-items:center;transition:opacity .45s}
@@ -3565,7 +3565,9 @@ permState('geolocation').then(s=>{ if(s==='granted') watchGeo(); });
     const m=ctx.measureText('VIGNETTE'), fs=100*ww/m.width, cap=(m.actualBoundingBoxAscent||72)*fs/100;
     root.style.setProperty('--fs', fs.toFixed(2)+'px'); root.style.setProperty('--cap', cap.toFixed(1)+'px');
     root.querySelectorAll('.vf-wm').forEach(sv=>{ sv.setAttribute('viewBox',`0 0 ${ww} ${cap.toFixed(1)}`); const t=sv.firstElementChild; t.setAttribute('x',0); t.setAttribute('y',cap.toFixed(1)); });
-    root.querySelectorAll('.vf-tag').forEach(sv=>{ sv.setAttribute('viewBox',`0 0 ${ww} 30`); const t=sv.firstElementChild; t.setAttribute('x',0); t.setAttribute('y',25); t.setAttribute('textLength',ww); t.setAttribute('lengthAdjust','spacing'); });
+    // the subtitle is smaller and inset (62% of the title's width, centered) so it doesn't compete with the name
+    const tl=Math.round(ww*.62);
+    root.querySelectorAll('.vf-tag').forEach(sv=>{ sv.setAttribute('viewBox',`0 0 ${ww} 22`); const t=sv.firstElementChild; t.setAttribute('x',Math.round((ww-tl)/2)); t.setAttribute('y',17); t.setAttribute('textLength',tl); t.setAttribute('lengthAdjust','spacing'); });
     const g=grain(w,h); bgs.forEach(b=>b.innerHTML=g);
   }
   function render(){
