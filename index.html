@@ -1123,9 +1123,14 @@ body:has(#lensSheet.on, #infoSheet.on) .shootwrap{visibility:hidden}
   .focusH.over::before,.focusH.over::after{display:none}
   /* a mask only covers the element's own box, so pad the track out past its first and last marks (the children slide back) */
   .focusH.over .dial-track{padding:0 60px;margin-left:-60px;
-    -webkit-mask:linear-gradient(90deg,transparent 0 50px,#000 74px,#000 calc(100% - 116px),transparent calc(100% - 84px)) calc(var(--off,0px) + 60px) 0/var(--rw,100%) 100% no-repeat;
-    mask:linear-gradient(90deg,transparent 0 50px,#000 74px,#000 calc(100% - 116px),transparent calc(100% - 84px)) calc(var(--off,0px) + 60px) 0/var(--rw,100%) 100% no-repeat}
+    -webkit-mask:linear-gradient(90deg,transparent 0 84px,#000 116px,#000 calc(100% - 116px),transparent calc(100% - 84px)) calc(var(--off,0px) + 60px) 0/var(--rw,100%) 100% no-repeat;
+    mask:linear-gradient(90deg,transparent 0 84px,#000 116px,#000 calc(100% - 116px),transparent calc(100% - 84px)) calc(var(--off,0px) + 60px) 0/var(--rw,100%) 100% no-repeat}
   .focusH.over .dial-track > *{translate:60px 0}
+  /* m/ft and the f-number: plain text, the same size, the same distance in from each edge, centered on the scale
+     (its numbers and ticks run from 18px to the bottom, so their middle is 39px down, not halfway) */
+  .focusH.over .unitbtn{border:0!important;background:none!important;width:auto!important;height:40px!important;min-width:24px;padding:0!important;
+    font:600 17px/1 var(--num)!important;letter-spacing:.02em;left:22px!important;top:41px!important}
+  .focusH.over .apbtn{right:22px!important;top:40px!important;padding:0!important}
 }
 /* sound buttons: same height as the screen buttons */
 .seg.two .scr{height:52px}
