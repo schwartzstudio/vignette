@@ -3055,6 +3055,9 @@ async function fire(opt={}){
    slides with it, as if a focus motor were turning the lens. */
 let afAnim=0, afTO=0;
 function autoFocusAt(cx, cy){
+  // only what's inside the frame can be focused on; taps on the dimmed surround do nothing
+  const fr=$('fmarks').getBoundingClientRect();
+  if(fr.width && (cx<fr.left || cx>fr.right || cy<fr.top || cy>fr.bottom)) return;
   const r=screen.getBoundingClientRect();
   const fx=clamp((cx-r.left)/r.width,0,1), fy=clamp((cy-r.top)/r.height,0,1);
   const near=Math.pow(fy,1.8)*(1-Math.abs(fx-.5)*.25);
