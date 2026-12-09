@@ -1103,6 +1103,11 @@ body:has(#lensSheet.on, #infoSheet.on) .shootwrap{visibility:hidden}
   .top{grid-area:stage!important;justify-self:start;position:relative;z-index:6;pointer-events:none}
   .top > *{pointer-events:auto}
   .stage{padding:0!important;background:#000}
+  /* the counter and lens keep the same dark band they sit on in portrait, turned to run down the left side */
+  .top{background:rgba(11,11,12,.55)!important}
+  /* f-number: a big, forgiving tap target. The whole column width and 72px tall, with the text held where it was,
+     kept clear of the top edge where iOS holds back touches for its own swipe */
+  .focusV .apbtn{height:72px!important;align-items:flex-start!important;padding:12px 0 0!important;background:none!important;touch-action:manipulation}
 }
 /* portrait: the photo runs up under the top bar; only the status bar strip stays black */
 #satProbe{position:fixed;left:0;top:0;width:0;height:env(safe-area-inset-top);visibility:hidden;pointer-events:none}
@@ -2371,7 +2376,14 @@ function buildFocusDials(){
   const ap=document.createElement('button'); ap.className='apbtn'; ap.id='apInFocus'; ap.setAttribute('aria-label','Change aperture');
   ap.addEventListener('pointerdown', e=>e.stopPropagation()); ap.onclick=e=>{ e.stopPropagation(); $('adrBtn').onclick(); };
   $('focusH').appendChild(ap);
-  const ap2=ap.cloneNode(); ap2.id='apInFocusV'; ap2.addEventListener('pointerdown', e=>e.stopPropagation()); ap2.onclick=e=>{ e.stopPropagation(); openPanelTab('aperture'); };
+  const ap2=ap.cloneNode(); ap2.id='apInFocusV';
+  // fire on lift, not click: iOS drops the click if the finger drifts a few pixels, which made this take several tries
+  let apDown=null;
+  ap2.addEventListener('pointerdown', e=>{ e.stopPropagation(); apDown={x:e.clientX, y:e.clientY, id:e.pointerId}; try{ ap2.setPointerCapture(e.pointerId); }catch(_){} });
+  ap2.addEventListener('pointerup', e=>{ e.stopPropagation(); const d=apDown; apDown=null;
+    if(d && d.id===e.pointerId && Math.hypot(e.clientX-d.x, e.clientY-d.y) < 24){ ap2._fired=performance.now(); openPanelTab('aperture'); } });
+  ap2.addEventListener('pointercancel', ()=>{ apDown=null; });
+  ap2.onclick=e=>{ e.stopPropagation(); if(performance.now()-(ap2._fired||0) < 600) return; openPanelTab('aperture'); };   // keyboard and anything that skipped pointerup
   $('focusV').appendChild(ap2); syncAp();
   // ticks: a tall one under every printed distance, short ones splitting each gap evenly
   const tr=focusH.track, U=focusH.unit, trV=focusV.track, UV=focusV.unit;
