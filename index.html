@@ -362,13 +362,13 @@ body.panel-full .grab::after{content:none}   /* the full sheet's handle is alrea
 .rollgrid::-webkit-scrollbar{display:none}
 .rollgrid .empty{flex:1;background:var(--panel);margin:0 -12px}
 .rollgrid .frame{position:relative;cursor:pointer;flex:none;height:min(46dvh,300px);aspect-ratio:38/35;padding:0;border-radius:0;background:none;scroll-snap-align:center;box-sizing:border-box}
-.rollgrid .frame.p{aspect-ratio:18/35}
+.rollgrid .frame.p{aspect-ratio:19/35}
 .rollgrid .frame.cut{margin-left:14px}
 .rollgrid .frame::before,.rollgrid .frame::after{display:none}
 .rollgrid .frame .edge{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:.85}
 /* image area: 36 x 24mm (16 x 24 for portrait) inside the 38 x 35mm frame */
 .rollgrid .frame img{object-fit:cover;position:absolute;top:calc(5.5/35*100%);height:calc(24/35*100%);left:calc(1/38*100%);width:calc(36/38*100%);aspect-ratio:auto;border-radius:0}
-.rollgrid .frame.p img{left:calc(1/18*100%);width:calc(16/18*100%)}
+.rollgrid .frame.p img{left:calc(.5/19*100%);width:calc(18/19*100%)}
 .empty{color:var(--mute);text-align:center;padding:30px 10px;line-height:1.6}
 .lightbox{position:fixed;inset:0;background:var(--black);z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:calc(56px + env(safe-area-inset-top)) 8px calc(18px + env(safe-area-inset-bottom))}
 .lightbox.on{display:flex}
@@ -2475,23 +2475,32 @@ function filmFrame(src, s, n, extra){
   }
   return c;
 }
-/* the same edge as an SVG for the roll sheet: one frame box is 38 x 35mm (36mm image + 1mm each side),
-   x0 = mm of strip before this frame so the perforations run on continuously */
-function edgeSVG(r, x0){
-  const s=r.stock, col=EDGE[s.none?'none':s.type]||EDGE.neg, W=r.portrait?18:38, E=edgeItems(s, r.n);
-  let g=`<rect width="${W}" height="35" fill="${col.bg}"/>`;
-  const k0=Math.floor(x0/PERF.pitch)-1;
-  for(let k=k0; k*PERF.pitch-x0<W; k++){ const px=k*PERF.pitch+(PERF.pitch-PERF.w)/2-x0; if(px+PERF.w<0) continue;
-    [PERF.edge, 35-PERF.edge-PERF.h].forEach(y=>g+=`<rect x="${px.toFixed(2)}" y="${y.toFixed(2)}" width="${PERF.w}" height="${PERF.h}" rx="${PERF.r}" fill="${col.hole}"/>`); }
-  const txt=(it,base)=>{ const fs=it.fs||1.75, runs=it.runs||[[it.t,it.w||600]];
-    return `<text x="${it.at+1}" y="${base}" font-family="Inter,Helvetica Neue,Arial,sans-serif" font-size="${fs}" letter-spacing="0" fill="${col.ink}">`+
+/* the same edge as an SVG for the roll sheet. Each frame owns a whole number of perforations, centered on it:
+   a full frame is 8 (38mm: 36mm image + 1mm each side), a vertical half frame 4 (19mm: 18mm image + .5mm each side).
+   The perforations are cut out of the base, so whatever is behind the strip shows through them. */
+function edgeSVG(r){
+  const s=r.stock, col=EDGE[s.none?'none':s.type]||EDGE.neg, N=r.portrait?4:8, W=N*PERF.pitch, E=edgeItems(s, r.n);
+  const P=PERF, rr=P.r, hole=(x,y)=>`M${(x+rr).toFixed(3)} ${y.toFixed(3)}h${(P.w-2*rr).toFixed(3)}a${rr} ${rr} 0 0 1 ${rr} ${rr}v${(P.h-2*rr).toFixed(3)}a${rr} ${rr} 0 0 1 -${rr} ${rr}h-${(P.w-2*rr).toFixed(3)}a${rr} ${rr} 0 0 1 -${rr} -${rr}v-${(P.h-2*rr).toFixed(3)}a${rr} ${rr} 0 0 1 ${rr} -${rr}z`;
+  const cx=k=>(k+.5)*P.pitch;   // center of perforation k
+  let d=`M0 0H${W}V35H0z`;
+  for(let k=0;k<N;k++){ const x=cx(k)-P.w/2; d+=hole(x, P.edge)+hole(x, 35-P.edge-P.h); }
+  let g=`<path d="${d}" fill="${col.bg}" fill-rule="evenodd"/>`;
+  const txt=(it,x,base,anchor)=>{ const fs=it.fs||1.75, runs=it.runs||[[it.t,it.w||600]];
+    return `<text x="${x.toFixed(3)}" y="${base}" text-anchor="${anchor||'start'}" font-family="Inter,Helvetica Neue,Arial,sans-serif" font-size="${fs}" letter-spacing="0" fill="${col.ink}">`+
       runs.map(([t,w])=>`<tspan font-weight="${w}">${t.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</tspan>`).join('')+`</text>`; };
-  E.top.forEach(it=>{ if(!it.bars) g+=txt(it, 1.72); });
-  E.bot.forEach(it=>{
+  // top: the frame number sits centered over the first perforation, the film name after it
+  // (on a half frame the name gets the room that's left, shrunk to fit rather than cut off at the frame edge)
+  E.top.forEach((it,i)=>{ if(it.bars) return; if(i===0) return g+=txt(it, cx(0), 1.72, 'middle');
+    const x=it.at+1, room=W-x-.6, fs=it.fs||1.75, est=(it.runs||[[it.t]]).reduce((a,[t])=>a+String(t).length,0)*fs*.66;
+    if(x>=W-1) return;
+    g += txt(est>room ? {...it, fs:fs*room/est} : it, x, 1.72); });
+  // bottom: the frame number under the first perforation, "nA →" under the fourth, DX bars in between
+  E.bot.forEach((it,i)=>{
     if(it.bars){ let px=it.at+1; for(let k=0;k<16;k++){ const tall=k<2||k===15||((it.bars>>k)&1), h=tall?1.5:.75;
-        g+=`<rect x="${px.toFixed(2)}" y="${(35-.3-h).toFixed(2)}" width=".32" height="${h}" fill="${col.ink}"/>`; px+=.62; } return; }
-    if(it.arrow){ const x1=it.at+1, x2=x1+2.2; g+=txt(it, 35-1.05)+`<path d="M${x1} 34.47h${x2-x1-.1}v-.25l.45.3-.45.3v-.25H${x1}z" fill="${col.ink}"/>`; return; }
-    g+=txt(it, 35-.42);
+        if(px+.32>W) break; g+=`<rect x="${px.toFixed(2)}" y="${(35-.3-h).toFixed(2)}" width=".32" height="${h}" fill="${col.ink}"/>`; px+=.62; } return; }
+    if(it.arrow){ const c=cx(3), hw=.62*(it.fs||1.3)*String(it.t).length/2, x1=c-hw, x2=c+hw;
+      g+=txt(it, c, 35-1.05, 'middle')+`<path d="M${x1.toFixed(2)} 34.47H${(x2-.1).toFixed(2)}v-.25l.45.3-.45.3v-.25H${x1.toFixed(2)}z" fill="${col.ink}"/>`; return; }
+    g+=txt(it, i===0?cx(0):it.at+1, 35-.42, i===0?'middle':'start');
   });
   return {W, svg:`<svg class="edge" viewBox="0 0 ${W} 35" aria-hidden="true">${g}</svg>`};
 }
@@ -3100,11 +3109,10 @@ function renderRoll(){
   const g=$('rollGrid');
   $('rollTitle').textContent = `${st.roll.length} ${st.roll.length===1?'frame':'frames'}`;
   if(!st.roll.length){ g.innerHTML = `<div class="empty">No frames yet.<br>Press the shutter to take one.</div>`; return; }
-  let x0=0;
   g.innerHTML = st.roll.map((r,i)=>{ const p=st.roll[i-1], n=r.n||i+1;
     // a new roll (different stock, or the count started over) is a separate strip
-    const cut = i>0 && (p.stock.id!==r.stock.id || n<=(p.n||i)); if(cut) x0=0;
-    const e=edgeSVG({...r, n}, x0); x0+=e.W;
+    const cut = i>0 && (p.stock.id!==r.stock.id || n<=(p.n||i));
+    const e=edgeSVG({...r, n});
     return `<button class="frame ${r.stock.type==='bw'?'bw':''} ${r.portrait?'p':''}${cut?' cut':''}" data-i="${i}" aria-label="Open frame ${i+1}, ${r.stock.none?'digital':r.stock.maker+' '+r.stock.name}">${e.svg}<img src="${r.url}" alt=""></button>`; }).join('');
   g.querySelectorAll('.frame').forEach(f=>f.onclick=()=>openShot(+f.dataset.i));
 }
