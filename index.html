@@ -662,6 +662,11 @@ html,body{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none}
 .lensrow{border-radius:var(--r-tile)}
 
 .rollgrid .empty{background:transparent!important;margin:0!important;color:var(--mute)}
+/* desktop: no visible wordmark in the top bar; it stays the page heading for screen readers */
+@media (orientation:landscape) and (min-height:521px){
+  .top .brand .mark{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
+  .top .lenschip{margin-left:0}
+}
 
 /* ===== control sliders: no band, taller ticks, red index tick at the bottom (same language as focus) */
 .pane .dial{border:0!important;background:transparent!important;height:52px!important;border-radius:0!important}
@@ -1101,6 +1106,23 @@ body:has(#lensSheet.on, #infoSheet.on) .shootwrap{visibility:hidden}
 @media (orientation:portrait){
   .stage::before{content:"";position:absolute;left:0;right:0;top:0;height:env(safe-area-inset-top);background:#000;z-index:5;pointer-events:none}
   .top .lenschip{text-shadow:0 1px 3px rgba(0,0,0,.7),0 0 10px rgba(0,0,0,.35)}
+}
+/* portrait, like the iPhone camera: the live view fills the screen and the top bar and the bottom controls are
+   see-through dark bands over it, so the frame sits between them without anything solid around it */
+@media (orientation:portrait){
+  :root{--bar:rgba(11,11,12,.55)}
+  .stage{grid-row:1 / -1!important}
+  .stage::before{display:none}
+  .top{background:var(--bar)!important;padding-bottom:8px!important}
+  .shootwrap{background:var(--bar)!important;padding-bottom:max(8px, calc(env(safe-area-inset-bottom) - 22px))!important}
+  .focusH.over{background:var(--bar)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  /* the bar is see-through now, so the scale fades out at its ends with a mask (pinned to the bar, not the moving track) */
+  .focusH.over::before,.focusH.over::after{display:none}
+  /* a mask only covers the element's own box, so pad the track out past its first and last marks (the children slide back) */
+  .focusH.over .dial-track{padding:0 60px;margin-left:-60px;
+    -webkit-mask:linear-gradient(90deg,transparent 0 50px,#000 74px,#000 calc(100% - 116px),transparent calc(100% - 84px)) calc(var(--off,0px) + 60px) 0/var(--rw,100%) 100% no-repeat;
+    mask:linear-gradient(90deg,transparent 0 50px,#000 74px,#000 calc(100% - 116px),transparent calc(100% - 84px)) calc(var(--off,0px) + 60px) 0/var(--rw,100%) 100% no-repeat}
+  .focusH.over .dial-track > *{translate:60px 0}
 }
 /* sound buttons: same height as the screen buttons */
 .seg.two .scr{height:52px}
@@ -2097,18 +2119,21 @@ function layout(){
   if(!land){
     // 2:3 frame from just under the status bar down to the focus scale, which runs the full width above the shutter row;
     // the lens and frame counter sit over the top of the photo, like the camera app's controls
-    const TOPS = over ? $('satProbe').offsetHeight : TOP_MIN;
-    const avail = VH - INFO_ROW - FOCUS_H - TOPS;
+    // the live view runs the full screen under see-through bars, like the iPhone camera; the frame sits between the
+    // top bar and the focus scale, which sits right on top of the shutter row
+    const TOPS = over ? Math.max(TOP_MIN, Math.round(tb.bottom - r.top)) : TOP_MIN;
+    const BOT = Math.max(0, Math.round(r.bottom - sw.getBoundingClientRect().top));
+    const avail = VH - BOT - FOCUS_H - TOPS;
     let w = Math.floor(Math.min(VW, avail*2/3)); w = Math.max(120, w);
     const h = Math.round(w*1.5);
     cssW = w; cssH = h;
     // centered, but nudged right when that lets the meter sit outside the frame
     FX = Math.round((VW - w)/2);
     if(FX < MW && VW - w >= MW) FX = MW;
-    FY = VH - INFO_ROW - FOCUS_H - h;   // any spare height goes above the frame
+    FY = TOPS + Math.max(0, Math.round((avail - h)/2));
     placeFrameEls(FX, FY, w, h);
     if(fh.parentNode!==finder) finder.appendChild(fh);
-    fh.classList.add('over'); fh.style.left='0px'; fh.style.width=VW+'px'; fh.style.top=(FY+h)+'px'; fh.style.bottom='';
+    fh.classList.add('over'); fh.style.left='0px'; fh.style.width=VW+'px'; fh.style.top=(VH-BOT-FOCUS_H)+'px'; fh.style.bottom='';
   } else {
     // 3:2 frame between the top bar (a column on phones) and the focus scale, which runs the full height beside the shutter
     const fv = $('focusV'), FV = fv.offsetWidth || 52;
@@ -2127,7 +2152,7 @@ function layout(){
   }
   // the meter strip sits just outside the frame's left edge when there's room, otherwise inside it,
   // and starts below the top bar when the frame runs up under it
-  const MT = !land && over ? Math.max(FY, Math.round(tb.bottom - r.top) + 4) : FY;
+  const MT = FY;
   mt.style.left=(FX >= MW ? FX - MW : FX)+'px'; mt.style.top=MT+'px'; mt.style.bottom=(VH-FY-cssH)+'px';
   canvas.width = Math.round(VW*dpr); canvas.height = Math.round(VH*dpr);
   buildMeter(FY + cssH - MT);
@@ -2201,6 +2226,7 @@ class Dial{
     const c = (this.v ? this.root.clientHeight : this.root.clientWidth)/2;
     const off = c - this.d(this.pos)*this.unit;
     this.track.style.transform = this.v ? `translateY(${off}px)` : `translateX(${off}px)`;
+    this.track.style.setProperty('--off', (-off)+'px'); this.track.style.setProperty('--rw', (this.v ? this.root.clientHeight : this.root.clientWidth)+'px');
     if(!this.cont){ const k=Math.round(this.pos); this.els.forEach((e,i)=>e.classList.toggle('on', i===k)); }
     this.aria();
   }
@@ -2812,6 +2838,13 @@ async function startCamera(facing){
   st.baseEV = 11;
   syncUI();
 }
+// another app (like the iPhone camera) can take the camera while Vignette is in the background, which ends our stream
+document.addEventListener('visibilitychange', async ()=>{
+  if(document.hidden || st.srcKind!=='video' || !st.video) return;
+  const tr = st.video.srcObject && st.video.srcObject.getVideoTracks()[0];
+  if(tr && tr.readyState==='live' && !st.video.paused) return;
+  try{ if(tr && tr.readyState==='live') await st.video.play(); else await startCamera(st.facing||'environment'); }catch(e){}
+});
 function stopCamera(){ if(st.video && st.video.srcObject){ st.video.srcObject.getTracks().forEach(t=>t.stop()); st.video.srcObject=null; } }
 function setImage(cnv, label, light){
   stopCamera(); st.img = cnv; st.source = cnv; st.srcKind = 'image'; st.facing='environment';
@@ -2853,16 +2886,27 @@ function makeGray(){ const c=document.createElement('canvas'); c.width=300; c.he
 /* ========================================================= viewport */
 // pin the app to what's actually on screen; iOS home screen apps can leave the page scrolled after a permission prompt
 function fitViewport(){
+  // in the background iOS can report a tiny viewport and send nothing when the app comes back, which squashed the
+  // finder to nothing and left the shutter row at the top; ignore readings taken while hidden
+  if(document.hidden) return;
   const v = window.visualViewport, r = document.documentElement.style;
   // run from the home screen the app owns the whole screen, but iOS can report a viewport a little short of it, which
   // left a strip under the shutter row; never be shorter than the screen there
-  const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  const standalone = navigator.standalone || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
   const full = standalone && screen.width && screen.height ? (innerWidth > innerHeight ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height)) : 0;
-  r.setProperty('--vvh', Math.max(v ? v.height : innerHeight, full) + 'px');
+  // some iOS home screen setups don't say they're standalone but still leave the status bar out of the viewport, which
+  // left a black strip under the shutter row; if what's missing is exactly the top inset, take the whole screen
+  const sat = (document.getElementById('satProbe')||{}).offsetHeight || 0, sh = innerWidth > innerHeight ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
+  const short = sat && sh && Math.abs(sh - sat - (v ? v.height : innerHeight)) <= 2 ? sh : 0;
+  const vh = Math.max(v ? v.height : 0, innerHeight, full, short);
+  if(vh < 200) return;   // a bogus reading mid transition; keep the last good height
+  r.setProperty('--vvh', vh + 'px');
   r.setProperty('--vvt', (v ? Math.max(0, v.offsetTop) : 0) + 'px');
   if(scrollX || scrollY) scrollTo(0, 0);
 }
-['resize','orientationchange','pageshow','focus'].forEach(e=>addEventListener(e, ()=>{ fitViewport(); setTimeout(fitViewport, 250); }));
+const refit = ()=>{ fitViewport(); setTimeout(fitViewport, 250); setTimeout(fitViewport, 800); };
+['resize','orientationchange','pageshow','focus'].forEach(e=>addEventListener(e, refit));
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) refit(); });
 if(window.visualViewport){ visualViewport.addEventListener('resize', fitViewport); visualViewport.addEventListener('scroll', fitViewport); }
 fitViewport();
 
