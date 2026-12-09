@@ -3527,7 +3527,8 @@ permState('geolocation').then(s=>{ if(s==='granted') watchGeo(); });
     const g=grain(w,h); bgs.forEach(b=>b.innerHTML=g);
   }
   function render(){
-    const err=Math.max(-1, Math.min(1, (TARGET-p)/(TARGET-P0||1))), off=SHIFT*err, f=Math.abs(err);
+    // past the starting point, turning the wrong way keeps splitting and blurring the image instead of stopping
+    const err=Math.max(-1, (TARGET-p)/(TARGET-P0||1)), off=SHIFT*err, f=Math.abs(err);
     const blur=v=>'blur('+(Math.round(v*8)/8).toFixed(3)+'px)';
     fgs[0].style.transform=`translate3d(${(-off).toFixed(2)}px,0,0)`; fgs[1].style.transform=`translate3d(${off.toFixed(2)}px,0,0)`;
     bgs[0].style.transform=`translate3d(${(-off/2).toFixed(2)}px,0,0)`; bgs[1].style.transform=`translate3d(${(off/2).toFixed(2)}px,0,0)`;
