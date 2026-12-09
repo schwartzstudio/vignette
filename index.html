@@ -451,7 +451,7 @@ body.panel-full .grab::after{content:none}   /* the full sheet's handle is alrea
 .lightbox{display:flex;justify-content:flex-start;gap:0;padding:calc(10px + env(safe-area-inset-top)) 0 calc(14px + var(--sab));
   opacity:0;visibility:hidden;transition:opacity .22s,visibility 0s .22s}
 .lightbox.on{opacity:1;visibility:visible;transition:opacity .22s}
-.lb-top{width:100%;display:grid;grid-template-columns:52px 1fr 52px;align-items:center;gap:12px;padding:0 16px;flex:none}
+.lb-top{width:100%;display:grid;grid-template-columns:1fr 52px;align-items:center;gap:12px;padding:0 16px;flex:none}
 .lb-circ{width:52px;height:52px;border-radius:50%;background:var(--raise);display:grid;place-items:center;color:var(--chrome1)}
 .lb-circ svg{width:22px;height:22px}
 .lb-title{min-width:0;text-align:left}
@@ -1294,9 +1294,8 @@ body.panel-full .seg.one{margin-top:12px}
 </div>
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Frame">
   <div class="lb-top">
-    <button class="lb-circ" id="lbGrid" aria-label="Back to roll"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2"/></svg></button>
     <div class="lb-title"><div><b id="lbName"></b><span class="tg">JPG</span></div><small id="lbDate"></small></div>
-    <button class="lb-circ" id="lbCam" aria-label="Back to camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3.5 8.5a1.5 1.5 0 0 1 1.5-1.5h2.6l1.5-2h5.8l1.5 2H19a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z"/><circle cx="12" cy="13" r="3.6"/></svg></button>
+    <button class="lb-circ" id="lbClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
   </div>
   <div class="lb-stage" id="lbStage"><img id="lbImg" alt=""></div>
   <div class="lb-info" id="lbInfoSheet" aria-hidden="true"><div class="lb-info-in"><button class="lb-info-x" id="lbInfoX" aria-label="Close info"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button><dl id="lbInfo"></dl></div></div>
@@ -3147,6 +3146,7 @@ function buildStrip(){
   stg.innerHTML = st.roll.map((r,i)=>`<div class="slide" data-i="${i}"><img src="${r.url}" alt="${shotLabel(r)}" draggable="false"></div>`).join('');
   const strip=$('lbStrip');
   strip.innerHTML = st.roll.map((r,i)=>`<button data-i="${i}" aria-label="${shotLabel(r)}" style="background-image:url(${r.url})"></button>`).join('');
+  strip.querySelectorAll('button').forEach(b=>b.dataset.bg=b.style.backgroundImage);
   strip.querySelectorAll('button').forEach(b=>b.onclick=()=>showShot(+b.dataset.i, true));
 }
 /* the selected thumbnail widens and its neighbours make room. Laid out once, then animated with
@@ -3161,10 +3161,12 @@ function flipStrip(btns, change){
     if(Math.abs(a.width-z.width)<.5){ b.animate([{transform:`translateX(${dx}px)`},{transform:'none'}], {duration:dur, easing:ease}); return; }
     // width changes: draw the photo on a layer as wide as the larger of the two, clipped to the visible width
     const W=Math.max(a.width,z.width), cl=w=>`inset(0 ${(W-w)/2}px round 4px)`, L=document.createElement('i');
-    L.className='flip'; L.style.backgroundImage=b.style.backgroundImage; L.style.width=W+'px'; L.style.left=(z.width-W)/2+'px';
-    const bg=b.style.backgroundImage; b.style.backgroundImage='none'; b.appendChild(L);
+    // the photo always comes from data-bg: reading the button's own background mid-animation would give 'none'
+    const bg=b.dataset.bg||b.style.backgroundImage; b.querySelectorAll('.flip').forEach(e=>e.remove());
+    L.className='flip'; L.style.backgroundImage=bg; L.style.width=W+'px'; L.style.left=(z.width-W)/2+'px';
+    b.style.backgroundImage='none'; b.appendChild(L);
     L.animate([{transform:`translateX(${dx}px)`, clipPath:cl(a.width)},{transform:'none', clipPath:cl(z.width)}], {duration:dur, easing:ease})
-      .finished.catch(()=>{}).then(()=>{ L.remove(); b.style.backgroundImage=bg; });
+      .finished.catch(()=>{}).then(()=>{ L.remove(); if(!b.querySelector('.flip')) b.style.backgroundImage=bg; });
   });
 }
 function setMeta(i){
@@ -3178,7 +3180,8 @@ function setMeta(i){
     + row('Lens', r.lensName||r.lens) + row('Aperture', fN(r.f)) + row('Shutter', fmtT(r.t)) + row('Exposure', ev+' EV')
     + row('Taken', fmtWhen(r.time)) + (r.geo ? row('Location', fmtGeo(r.geo)) : '');
   const th=$('lbStrip').querySelectorAll('button'); flipStrip(th, ()=>th.forEach((b,k)=>b.classList.toggle('on', k===i)));
-  if(th[i]) th[i].scrollIntoView({inline:'center', block:'nearest', behavior:'smooth'});
+  // scroll only the strip: scrollIntoView also scrolls the viewer itself, which can push the top bar off screen
+  if(th[i]){ const sp=$('lbStrip'); sp.scrollTo({left: th[i].offsetLeft - (sp.clientWidth - th[i].offsetWidth)/2, behavior:'smooth'}); }
   $('lbConfirm').classList.remove('on');
   $('lbDel').classList.remove('arm');
 }
@@ -3188,11 +3191,10 @@ function showShot(i, smooth){
   setMeta(i);
   stg.scrollTo({left:i*stg.clientWidth, behavior: smooth ? 'smooth' : 'instant'});
 }
-function openShot(i){ buildStrip(); $('lightbox').classList.add('on'); requestAnimationFrame(()=>showShot(i)); trapOpen($('lightbox'), $('lbGrid')); }
+function openShot(i){ buildStrip(); $('lightbox').classList.add('on'); requestAnimationFrame(()=>showShot(i)); trapOpen($('lightbox'), $('lbClose')); }
 function closeShot(){ if(!$('lightbox').classList.contains('on')) return; $('lightbox').classList.remove('on'); $('lbConfirm').classList.remove('on');
   trapClose($('lightbox'), ()=>document.querySelector(`#rollGrid .frame[data-i="${lbIdx}"]`) || $('rollBtn')); }
-$('lbGrid').onclick = ()=>{ renderRoll(); closeShot(); };
-$('lbCam').onclick = ()=>{ closeShot(); closeSheets(); };
+$('lbClose').onclick = ()=>{ renderRoll(); closeShot(); };
 
 { // the strip scrolls natively; keep the title and details on whichever frame is centered
   const stg=$('lbStage'); let raf=0;
