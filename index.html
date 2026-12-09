@@ -3011,6 +3011,9 @@ async function fire(opt={}){
   const N = APERTURES[st.ap];
   if(!opt.bulb){ shutterBtn.classList.add('full'); setTimeout(()=>shutterBtn.classList.remove('full'), 120); haptic(12); playShutter(m.t); }
   const bo = $('blackout'); bo.classList.add('on');
+  // let the blackout and the pressed shutter reach the screen before the full size render, which can take a
+  // moment and would otherwise hold them back, so the shot feels instant (the frame is ~16ms later: mirror up)
+  if(!opt.bulb) await new Promise(r=>requestAnimationFrame(()=>setTimeout(r, 0)));
   // timed speeds of 1/8 and slower: keep the shutter open for the real time and average the frames, like Bulb
   const timed = !opt.bulb && m.t >= 1/8 && accStart();
   if(timed) await new Promise(r=>setTimeout(r, m.t*1000));
