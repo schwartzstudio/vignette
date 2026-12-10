@@ -43,3 +43,5 @@ npx serve .
 ## License
 
 MIT. See [LICENSE](LICENSE). A personal project by Ben Schwartz.
+
+Recipe icons are from [Phosphor Icons](https://phosphoricons.com), MIT licensed.

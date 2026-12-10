@@ -811,9 +811,11 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 
 /* ===== photo viewer, round 3: thumbnails, info sheet, delete confirmation */
 .lb-strip{padding:14px 16px 12px}
-.lb-strip button{width:34px!important;height:44px!important;border-radius:4px;opacity:.5!important;transition:opacity .2s}
-.lb-strip .flip{position:absolute;top:0;bottom:0;background:center/cover no-repeat;pointer-events:none}
-.lb-strip button.on{width:58px!important;opacity:1!important}
+.lb-strip{justify-content:flex-start!important;gap:0!important;padding-left:calc(50% - 17px)!important;padding-right:calc(50% - 17px)!important;overscroll-behavior-x:contain;touch-action:pan-x}
+/* widths and margins are set per frame from the swipe position, so the strip follows the finger 1:1 */
+.lb-strip button{width:34px;height:44px!important;margin:0 1px;border-radius:4px;opacity:.5!important;transition:opacity .15s}
+.lb-strip button.on{opacity:1!important}
+.lb-strip button.on::before{display:none}
 .lb-bar{width:calc(100% - 32px)!important;max-width:420px;justify-content:space-between;padding:0 10px}
 .lb-bar #lbInfoBtn[aria-pressed=true]{background:var(--hl-18)}
 .lb-info{flex:none;width:100%;max-height:0;overflow:hidden}
@@ -853,13 +855,30 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .lightbox{--H:300px;--p:0px;overflow:hidden}
 .lightbox.info{--p:var(--H)}
 .lb-stage{transform:translateY(calc(-1 * var(--p)));transition:transform .34s var(--ease-out)}
-.lb-info{position:absolute;left:0;right:0;bottom:0;max-height:none!important;z-index:6;padding-bottom:calc(12px + var(--sab));
+.lb-info{position:absolute;left:0;right:0;bottom:0;max-height:none!important;z-index:6;padding-bottom:calc(8px + var(--sab));
   transform:translateY(calc(100% - var(--p)));transition:transform .34s var(--ease-out);pointer-events:none}
 .lightbox.info .lb-info,.lightbox.idrag .lb-info{pointer-events:auto}
 .lightbox.idrag .lb-stage,.lightbox.idrag .lb-info{transition:none}
-.lb-info-in{max-height:none;background:var(--glass-bg-raised)!important}
-.lb-strip,.lb-bar{transition:opacity .2s}
-.lightbox.info .lb-strip,.lightbox.info .lb-bar{opacity:0;pointer-events:none}
+/* the card slides up behind the button bar, and leaves room under its last row so the bar covers nothing */
+.lb-info-in{background:var(--glass-bg-raised)!important;padding-bottom:84px!important;
+  max-height:calc(100dvh - env(safe-area-inset-top) - 40px)!important;overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box}
+.lb-bar{position:relative;z-index:9}
+.lb-strip{transition:opacity .12s}
+.lightbox.info .lb-strip{opacity:0;pointer-events:none}
+.lightbox.idrag .lb-strip{opacity:var(--sf,1);transition:none}
+/* film row that opens to show the recipe */
+.lb-info dl div.lbfilm{display:block;padding:0}
+.lbfilm summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:11px 0;cursor:pointer;font-size:15px}
+.lbfilm summary::-webkit-details-marker{display:none}
+.lbfilm summary .k{color:var(--mute)}
+.lbfilm summary .v{display:flex;align-items:center;gap:6px;color:var(--ink);text-align:right}
+.lbfilm summary svg{width:14px;height:14px;flex:none;color:var(--mute);transition:transform .2s}
+.lbfilm details[open] summary svg{transform:rotate(90deg)}
+.lbfilm .rcp{margin:0 0 8px;padding:2px 12px;border-radius:14px;background:var(--hl-04)}
+.lb-info .rcp>div{display:flex;padding:4px 0;min-height:40px;border-bottom:0;border-top:.5px solid var(--hl-12)}
+.lb-info .rcp>div:first-child{border-top:0}
+.lb-info .rcp dt{font-size:14px;color:var(--soft)}
+.lb-info .rcp dd{font:600 14px/1.2 var(--num);text-align:right}
 .lb-top{position:relative;z-index:7;background:var(--black)}
 .lb-bar{width:auto!important;max-width:none;justify-content:center;gap:6px;padding:0 8px;height:58px!important;align-self:center}
 .lb-bar button{min-width:52px}
@@ -956,7 +975,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .shutter:focus-visible,.roundbtn:focus-visible,.lb-circ:focus-visible,.rollbtn:focus-visible{outline-offset:3px;border-radius:50%}
 .top .adr{height:44px!important;margin-block:-5px}
 .lenschip{height:44px;margin-block:-5px}
-.lb-strip button::after{content:"";position:absolute;inset:0 -5px}
+.lb-strip button::after{content:"";position:absolute;inset:0 -1px}
 .rollgrid .frame{border:0;color:inherit;font:inherit}
 /* the floating panel scrolls itself (not just its children), so hide its own scrollbar too */
 .panel,.panel .pbody{scrollbar-width:none}
@@ -1063,15 +1082,18 @@ body:has(#lensSheet.on, #infoSheet.on) .shootwrap{visibility:hidden}
 .inote{margin:2px 0 0;font-size:15px;line-height:1.45;color:var(--ink)}
 .isec{margin:32px 0 12px;font:500 11px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
 .ispec{margin:0;display:grid}
+/* film recipe: icon and setting on the left, one plain value on the right */
+.rcp{margin:0;display:grid}
+.rcp>div{display:flex;align-items:center;gap:12px;min-height:44px;padding:4px 0;border-top:1px solid rgba(255,255,255,.07)}
+.rcp dt{flex:1;display:flex;align-items:center;gap:12px;color:var(--soft);font-size:14px;line-height:1.3;min-width:0}
+.rcp dd{margin:0;color:var(--ink);font:600 15px/1.2 var(--num);letter-spacing:.02em;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ri{position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;color:var(--mute)}
+.ri svg{position:absolute;inset:0;width:22px;height:22px;fill:currentColor}
+.ri b{font:700 16px/1 var(--num)}.ri b.sm{font-size:11px;letter-spacing:.02em}
 .irow{display:grid;grid-template-columns:132px 1fr;gap:12px;padding:11px 0;border-top:1px solid rgba(255,255,255,.07)}
 .irow dt{color:var(--mute);font-size:13px;line-height:1.35}
 .irow dd{margin:0;font-size:14px;line-height:1.35;color:var(--ink);display:flex;flex-direction:column;gap:3px}
 .irow dd small{font:400 11px/1.2 var(--mono);color:#6b6964;letter-spacing:0}
-.isl{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;margin:6px 0 2px;font-size:11px;line-height:1;color:var(--mute)}
-.itrack{position:relative;height:4px;border-radius:2px;background:rgba(255,255,255,.12)}
-.itrack .ifill{position:absolute;top:0;bottom:0;border-radius:2px;background:rgba(235,232,225,.55)}
-.itrack .imid{position:absolute;top:-3px;bottom:-3px;width:1px;margin-left:-.5px;background:rgba(255,255,255,.35)}
-.itrack .ithumb{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.5)}
 .ifine{margin:16px 0 0;font-size:12.5px;line-height:1.45;color:var(--mute)}
 .film .d .now{font-weight:600;color:var(--ink)}
 .ilist{margin:2px 0 0;padding:0 0 0 18px;display:grid;gap:8px;font-size:15px;line-height:1.4;color:var(--ink)}
@@ -2595,66 +2617,7 @@ function trapClose(el, fallback){ const i=focusStack.findIndex(f=>f.el===el); if
   const {back}=focusStack.splice(i,1)[0]; const t=(back && back.isConnected && back.getClientRects().length) ? back : fallback && fallback();
   t && t.focus && t.focus({preventScroll:true}); }
 /* ========================================================= info sheets: lenses and film stocks */
-const pct = v => (v>0?'+':v<0?'−':'') + Math.abs(Math.round(v*100)) + '%';
-const num = (v, d=2) => (Math.round(v*Math.pow(10,d))/Math.pow(10,d)).toString().replace('-','−');
-function hueName(v){
-  const m = Math.max(...v.map(Math.abs));
-  if(m < 0.002) return null;
-  const [r,g,b] = v, h = (Math.atan2(Math.sqrt(3)*(g-b), 2*r-g-b)*180/Math.PI + 360) % 360;
-  const names = [[15,'red'],[45,'orange'],[70,'yellow'],[160,'green'],[200,'cyan'],[255,'blue'],[290,'purple'],[340,'magenta'],[361,'red']];
-  return names.find(n=>h<n[0])[1];
-}
-function tintText(v){ const n = hueName(v); if(!n) return 'Neutral'; const m=Math.max(...v.map(Math.abs)); return `${n[0].toUpperCase()+n.slice(1)}, ${m>.02?'strong':m>.01?'moderate':'subtle'}`; }
-function level(v, steps){ return steps.find(x=>v<=x[0])[1]; }
-// each slider spans the range used across every stock in the app, so a film reads against the others
 const blackOf = s => (s.black[0]+s.black[1]+s.black[2])/3;
-const warmOf = s => s.wb[0]-s.wb[2], tintOf = s => s.wb[1]-(s.wb[0]+s.wb[2])/2;
-function sl(get, s, lo, hi, mid, onlyType){
-  const pool = STOCKS.filter(x=>!onlyType || x.type===onlyType || (onlyType==='color' && x.type!=='bw')).map(get);
-  let a = Math.min(...pool), b = Math.max(...pool);
-  if(mid!=null){ const r = Math.max(Math.abs(a-mid), Math.abs(b-mid)) || 1; a = mid-r; b = mid+r; }
-  const pad = (b-a)*.04 || 1; a -= pad; b += pad;
-  return {v:get(s), a, b, mid, lo, hi};
-}
-function sliderHTML(q){
-  const P = v => Math.max(0, Math.min(100, (v-q.a)/(q.b-q.a)*100));
-  const p = P(q.v), m = q.mid!=null ? P(q.mid) : 0;
-  return `<div class="isl" aria-hidden="true"><span>${q.lo}</span><div class="itrack">${q.mid!=null?`<i class="imid" style="left:${m}%"></i>`:''}<i class="ifill" style="left:${Math.min(m,p)}%;width:${Math.abs(p-m)}%"></i><i class="ithumb" style="left:${p}%"></i></div><span>${q.hi}</span></div>`;
-}
-function filmRecipe(s){
-  const rows = [], bw = s.type==='bw', C = bw ? 'bw' : 'color';
-  rows.push(['Box speed', 'ISO '+s.iso, null, sl(x=>Math.log2(x.iso), s, 'Slow', 'Fast')]);
-  rows.push(['Contrast', s.c===1?'Standard':pct(s.c-1), 'c '+num(s.c), sl(x=>x.c, s, 'Flat', 'Punchy', 1)]);
-  if(!bw) rows.push(['Saturation', s.sat===1?'Standard':pct(s.sat-1), 'sat '+num(s.sat), sl(x=>x.sat, s, 'Muted', 'Vivid', 1, 'color')]);
-  if(!bw){
-    const warm = warmOf(s), tint = tintOf(s);
-    rows.push(['White balance', Math.abs(warm)<.005 ? 'Neutral' : `${warm>0?'Warm':'Cool'} ${Math.round(Math.abs(warm)*100)}`, 'wb '+s.wb.map(x=>num(x)).join(' '), sl(warmOf, s, 'Cool', 'Warm', 0, 'color')]);
-    rows.push(['Tint', Math.abs(tint)<=.005 ? 'Neutral' : `${tint>0?'Green':'Magenta'} ${Math.round(Math.abs(tint)*100)}`, null, sl(tintOf, s, 'Magenta', 'Green', 0, 'color')]);
-    rows.push(['Shadow tone', tintText(s.shT), 'shT '+s.shT.map(x=>num(x,3)).join(' ')]);
-    rows.push(['Highlight tone', tintText(s.hiT), 'hiT '+s.hiT.map(x=>num(x,3)).join(' ')]);
-    if(s.mat) rows.push(['Color shift', 'Channels remixed', 'matrix']);
-  } else {
-    const [r,g,b] = s.bw;
-    rows.push(['Color response', `Red ${Math.round(r*100)} · Green ${Math.round(g*100)} · Blue ${Math.round(b*100)}`, 'bw mix']);
-  }
-  const blk = blackOf(s);
-  rows.push(['Blacks', blk<.01?'Deep':blk<.04?'Slightly lifted':'Faded', 'black '+num(blk,3), sl(blackOf, s, 'Deep', 'Faded')]);
-  rows.push(['Shadow rolloff', s.toe>1.05?'Hard':s.toe<.95?'Soft':'Standard', 'toe '+num(s.toe), sl(x=>x.toe, s, 'Soft', 'Hard', 1)]);
-  rows.push(['Highlight rolloff', s.sh>1?'Hard, clips early':s.sh<.86?'Gentle, holds highlights':'Standard', 'shoulder '+num(s.sh), sl(x=>x.sh, s, 'Gentle', 'Hard')]);
-  rows.push(['Grain', level(s.grain,[[.012,'Very fine'],[.025,'Fine'],[.042,'Medium'],[.07,'Visible'],[1,'Heavy']]), 'grain '+num(s.grain,3), sl(x=>x.grain, s, 'Fine', 'Heavy')]);
-  rows.push(['Grain size', s.gsize<.9?'Small':s.gsize>1.25?'Large':'Medium', 'size '+num(s.gsize), sl(x=>x.gsize, s, 'Small', 'Large')]);
-  rows.push(['Grain character', s.gsharp>=.5?'Sharp, clumpy':s.gsharp>=.25?'Crisp':'Smooth', 'sharp '+num(s.gsharp), sl(x=>x.gsharp, s, 'Smooth', 'Sharp')]);
-  if(!bw) rows.push(['Grain color', s.gchroma>=.3?'Some color noise':'Mostly mono', 'chroma '+num(s.gchroma), sl(x=>x.gchroma, s, 'Mono', 'Color', null, 'color')]);
-  rows.push(['Halation', s.hal<.02?'None':s.hal<.15?'Faint':s.hal<.5?'Moderate':'Strong red glow', 'hal '+num(s.hal), sl(x=>x.hal, s, 'None', 'Strong')]);
-  rows.push(['Bloom', s.bloom<.035?'Light':s.bloom<.06?'Moderate':'Strong', 'bloom '+num(s.bloom), sl(x=>x.bloom, s, 'Light', 'Strong')]);
-  rows.push(['Vignette', s.vig<.13?'Light':s.vig<.17?'Moderate':'Noticeable', 'vig '+num(s.vig), sl(x=>x.vig, s, 'Light', 'Strong')]);
-  if(!bw){
-    const u = hueName(s.xu), o = hueName(s.xo);
-    if(u) rows.push(['Underexposed', 'Drifts '+u, 'xu']);
-    if(o) rows.push(['Overexposed', 'Drifts '+o, 'xo']);
-  }
-  return rows;
-}
 const FILM_LATITUDE = {neg:'Color negative film has wide latitude. It handles overexposure well and gets muddy and grainy when underexposed.',
   slide:'Slide film has narrow latitude. Expose for the highlights, since blown areas cannot be recovered.',
   bw:'Black and white film is forgiving and responds well to pushing and pulling.'};
@@ -2675,12 +2638,75 @@ function openInfo(title, html, back, sub){
 $('infoBack').onclick = ()=>{ const b = infoReturn; infoReturn = null; const I = $('infoSheet');
   if(I.classList.contains('sub')){ I.classList.remove('on'); document.body.classList.remove('info-pushed'); if(!$('lensSheet').classList.contains('on')) $('scrim').classList.remove('on'); trapClose(I); setTimeout(()=>{ I.style.transition='none'; I.classList.remove('sub'); $('infoBack').style.visibility='hidden'; void I.offsetHeight; I.style.transition=''; }, 320); return; }  // back to the film sheet underneath
   closeSheets(); if(b) b(); };
+/* Recipe rows in the spirit of a Fujifilm recipe: one plain value per setting, on the same scales as the
+   portfolio page. Icons: Phosphor Icons, regular weight (MIT License, Copyright (c) 2023 Phosphor Icons,
+   https://phosphoricons.com), drawn on their 256 grid. */
+const RICON = {
+  can:'M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM40,88h80v80H40Zm96-16V56h32V72Zm-16,0H88V56h32Zm0,112v16H88V184Zm16,0h32v16H136Zm0-16V88h80v80Zm80-96H184V56h32ZM72,56V72H40V56ZM40,184H72v16H40Zm176,16H184V184h32v16Z',
+  dr:'M232,208a8,8,0,0,1-8,8H32a8,8,0,0,1-8-8V48a8,8,0,0,1,16,0v94.37L90.73,98a8,8,0,0,1,10.07-.38l58.81,44.11L218.73,90a8,8,0,1,1,10.54,12l-64,56a8,8,0,0,1-10.07.38L96.39,114.29,40,163.63V200H224A8,8,0,0,1,232,208Z',
+  grain:'M72,60A12,12,0,1,1,60,48,12,12,0,0,1,72,60Zm56-12a12,12,0,1,0,12,12A12,12,0,0,0,128,48Zm68,24a12,12,0,1,0-12-12A12,12,0,0,0,196,72ZM60,116a12,12,0,1,0,12,12A12,12,0,0,0,60,116Zm68,0a12,12,0,1,0,12,12A12,12,0,0,0,128,116Zm68,0a12,12,0,1,0,12,12A12,12,0,0,0,196,116ZM60,184a12,12,0,1,0,12,12A12,12,0,0,0,60,184Zm68,0a12,12,0,1,0,12,12A12,12,0,0,0,128,184Zm68,0a12,12,0,1,0,12,12A12,12,0,0,0,196,184Z',
+  gsize:'M80,40a40,40,0,1,0,40,40A40,40,0,0,0,80,40Zm0,64a24,24,0,1,1,24-24A24,24,0,0,1,80,104Zm96,16a40,40,0,1,0-40-40A40,40,0,0,0,176,120Zm0-64a24,24,0,1,1-24,24A24,24,0,0,1,176,56ZM80,136a40,40,0,1,0,40,40A40,40,0,0,0,80,136Zm0,64a24,24,0,1,1,24-24A24,24,0,0,1,80,200Zm96-64a40,40,0,1,0,40,40A40,40,0,0,0,176,136Zm0,64a24,24,0,1,1,24-24A24,24,0,0,1,176,200Z',
+  gsharp:'M235.33,116.72,139.28,20.66a16,16,0,0,0-22.56,0l-96,96.06a16,16,0,0,0,0,22.56l96.05,96.06h0a16,16,0,0,0,22.56,0l96.05-96.06a16,16,0,0,0,0-22.56ZM128,224h0L32,128,128,32,224,128Z',
+  gcolor:'M172,76a44,44,0,1,0-44,44A44.05,44.05,0,0,0,172,76Zm-44,28a28,28,0,1,1,28-28A28,28,0,0,1,128,104Zm60,24a44,44,0,1,0,44,44A44.05,44.05,0,0,0,188,128Zm0,72a28,28,0,1,1,28-28A28,28,0,0,1,188,200ZM68,128a44,44,0,1,0,44,44A44.05,44.05,0,0,0,68,128Zm0,72a28,28,0,1,1,28-28A28,28,0,0,1,68,200Z',
+  hal:'M221.87,83.16A104.1,104.1,0,1,1,195.67,49l22.67-22.68a8,8,0,0,1,11.32,11.32l-96,96a8,8,0,0,1-11.32-11.32l27.72-27.72a40,40,0,1,0,17.87,31.09,8,8,0,1,1,16-.9,56,56,0,1,1-22.38-41.65L184.3,60.39a87.88,87.88,0,1,0,23.13,29.67,8,8,0,0,1,14.44-6.9Z',
+  bloom:'M197.58,129.06,146,110l-19-51.62a15.92,15.92,0,0,0-29.88,0L78,110l-51.62,19a15.92,15.92,0,0,0,0,29.88L78,178l19,51.62a15.92,15.92,0,0,0,29.88,0L146,178l51.62-19a15.92,15.92,0,0,0,0-29.88ZM137,164.22a8,8,0,0,0-4.74,4.74L112,223.85,91.78,169A8,8,0,0,0,87,164.22L32.15,144,87,123.78A8,8,0,0,0,91.78,119L112,64.15,132.22,119a8,8,0,0,0,4.74,4.74L191.85,144ZM144,40a8,8,0,0,1,8-8h16V16a8,8,0,0,1,16,0V32h16a8,8,0,0,1,0,16H184V64a8,8,0,0,1-16,0V48H152A8,8,0,0,1,144,40ZM248,88a8,8,0,0,1-8,8h-8v8a8,8,0,0,1-16,0V96h-8a8,8,0,0,1,0-16h8V72a8,8,0,0,1,16,0v8h8A8,8,0,0,1,248,88Z',
+  wb:'M212,56a28,28,0,1,0,28,28A28,28,0,0,0,212,56Zm0,40a12,12,0,1,1,12-12A12,12,0,0,1,212,96Zm-84,57V88a8,8,0,0,0-16,0v65a32,32,0,1,0,16,0Zm-8,47a16,16,0,1,1,16-16A16,16,0,0,1,120,200Zm40-66V48a40,40,0,0,0-80,0v86a64,64,0,1,0,80,0Zm-40,98a48,48,0,0,1-27.42-87.4A8,8,0,0,0,96,138V48a24,24,0,0,1,48,0v90a8,8,0,0,0,3.42,6.56A48,48,0,0,1,120,232Z',
+  hiTone:'M120,40V32a8,8,0,0,1,16,0v8a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-8-8A8,8,0,0,0,50.34,61.66Zm0,116.68-8,8a8,8,0,0,0,11.32,11.32l8-8a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l8-8a8,8,0,0,0-11.32-11.32l-8,8A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l8,8a8,8,0,0,0,11.32-11.32ZM40,120H32a8,8,0,0,0,0,16h8a8,8,0,0,0,0-16Zm88,88a8,8,0,0,0-8,8v8a8,8,0,0,0,16,0v-8A8,8,0,0,0,128,208Zm96-88h-8a8,8,0,0,0,0,16h8a8,8,0,0,0,0-16Z',
+  shTone:'M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z',
+  contrast:'M201.54,54.46A104,104,0,0,0,54.46,201.54,104,104,0,0,0,201.54,54.46ZM184,195.87a87.16,87.16,0,0,1-16,10.5V99.31l16-16Zm-80-32.56,16-16v68.28a88.37,88.37,0,0,1-16-3ZM88,206.37a87,87,0,0,1-16.3-10.76L88,179.31Zm48-75.06,16-16v97.32a88.37,88.37,0,0,1-16,3ZM40,128A88,88,0,0,1,184.3,60.39L60.38,184.31A87.34,87.34,0,0,1,40,128Zm160,50.59V77.41a88,88,0,0,1,0,101.18Z',
+  black:'M174,47.75a254.19,254.19,0,0,0-41.45-38.3,8,8,0,0,0-9.18,0A254.19,254.19,0,0,0,82,47.75C54.51,79.32,40,112.6,40,144a88,88,0,0,0,176,0C216,112.6,201.49,79.32,174,47.75ZM187.83,184H68.17a72,72,0,0,1-8-16H195.87A72,72,0,0,1,187.83,184ZM200,144a70.57,70.57,0,0,1-.46,8H56.46a70.57,70.57,0,0,1-.46-8q0-4,.36-8H199.64Q200,140,200,144ZM128,26c14.16,11.1,56.86,47.74,68.84,94H59.16C71.14,73.76,113.84,37.12,128,26ZM82.81,200h90.38a71.82,71.82,0,0,1-90.38,0Z',
+  color:'M200.77,53.89A103.27,103.27,0,0,0,128,24h-1.07A104,104,0,0,0,24,128c0,43,26.58,79.06,69.36,94.17A32,32,0,0,0,136,192a16,16,0,0,1,16-16h46.21a31.81,31.81,0,0,0,31.2-24.88,104.43,104.43,0,0,0,2.59-24A103.28,103.28,0,0,0,200.77,53.89Zm13,93.71A15.89,15.89,0,0,1,198.21,160H152a32,32,0,0,0-32,32,16,16,0,0,1-21.31,15.07C62.49,194.3,40,164,40,128a88,88,0,0,1,87.09-88h.9a88.35,88.35,0,0,1,88,87.25A88.86,88.86,0,0,1,213.81,147.6ZM140,76a12,12,0,1,1-12-12A12,12,0,0,1,140,76ZM96,100A12,12,0,1,1,84,88,12,12,0,0,1,96,100Zm0,56a12,12,0,1,1-12-12A12,12,0,0,1,96,156Zm88-56a12,12,0,1,1-12-12A12,12,0,0,1,184,100Z',
+  chan:'M237.66,178.34a8,8,0,0,1,0,11.32l-24,24a8,8,0,0,1-11.32-11.32L212.69,192H200.94a72.12,72.12,0,0,1-58.59-30.15l-41.72-58.4A56.1,56.1,0,0,0,55.06,80H32a8,8,0,0,1,0-16H55.06a72.12,72.12,0,0,1,58.59,30.15l41.72,58.4A56.1,56.1,0,0,0,200.94,176h11.75l-10.35-10.34a8,8,0,0,1,11.32-11.32ZM143,107a8,8,0,0,0,11.16-1.86l1.2-1.67A56.1,56.1,0,0,1,200.94,80h11.75L202.34,90.34a8,8,0,0,0,11.32,11.32l24-24a8,8,0,0,0,0-11.32l-24-24a8,8,0,0,0-11.32,11.32L212.69,64H200.94a72.12,72.12,0,0,0-58.59,30.15l-1.2,1.67A8,8,0,0,0,143,107Zm-30,42a8,8,0,0,0-11.16,1.86l-1.2,1.67A56.1,56.1,0,0,1,55.06,176H32a8,8,0,0,0,0,16H55.06a72.12,72.12,0,0,0,58.59-30.15l1.2-1.67A8,8,0,0,0,113,149Z',
+  hiTint:'M240,152H199.55a73.54,73.54,0,0,0,.45-8,72,72,0,0,0-144,0,73.54,73.54,0,0,0,.45,8H16a8,8,0,0,0,0,16H240a8,8,0,0,0,0-16ZM72,144a56,56,0,1,1,111.41,8H72.59A56.13,56.13,0,0,1,72,144Zm144,56a8,8,0,0,1-8,8H48a8,8,0,0,1,0-16H208A8,8,0,0,1,216,200ZM72.84,43.58a8,8,0,0,1,14.32-7.16l8,16a8,8,0,0,1-14.32,7.16Zm-56,48.84a8,8,0,0,1,10.74-3.57l16,8a8,8,0,0,1-7.16,14.31l-16-8A8,8,0,0,1,16.84,92.42Zm192,15.16a8,8,0,0,1,3.58-10.73l16-8a8,8,0,1,1,7.16,14.31l-16,8a8,8,0,0,1-10.74-3.58Zm-48-55.16,8-16a8,8,0,0,1,14.32,7.16l-8,16a8,8,0,1,1-14.32-7.16Z',
+  shTint:'M240,96a8,8,0,0,1-8,8H216v16a8,8,0,0,1-16,0V104H184a8,8,0,0,1,0-16h16V72a8,8,0,0,1,16,0V88h16A8,8,0,0,1,240,96ZM144,56h8v8a8,8,0,0,0,16,0V56h8a8,8,0,0,0,0-16h-8V32a8,8,0,0,0-16,0v8h-8a8,8,0,0,0,0,16Zm72.77,97a8,8,0,0,1,1.43,8A96,96,0,1,1,95.07,37.8a8,8,0,0,1,10.6,9.06A88.07,88.07,0,0,0,209.14,150.33,8,8,0,0,1,216.77,153Zm-19.39,14.88c-1.79.09-3.59.14-5.38.14A104.11,104.11,0,0,1,88,64c0-1.79,0-3.59.14-5.38A80,80,0,1,0,197.38,167.86Z',
+  under:'M176,128a8,8,0,0,1-8,8H88a8,8,0,0,1,0-16h80A8,8,0,0,1,176,128Zm56,0A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z',
+  over:'M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm48-88a8,8,0,0,1-8,8H136v32a8,8,0,0,1-16,0V136H88a8,8,0,0,1,0-16h32V88a8,8,0,0,1,16,0v32h32A8,8,0,0,1,176,128Z',
+  vig:'M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,160H40V56H216V200ZM178.05,87.66C164.59,77.56,146.81,72,128,72S91.41,77.56,78,87.66C63.79,98.27,56,112.6,56,128s7.79,29.73,22,40.34C91.41,178.44,109.19,184,128,184s36.59-5.56,50.05-15.66C192.21,157.73,200,143.4,200,128S192.21,98.27,178.05,87.66ZM128,168c-30.88,0-56-17.94-56-40s25.12-40,56-40,56,17.94,56,40S158.88,168,128,168Z'
+};
+const RRED='#D2322D', RGRN='#2E9A5A', RBLU='#2F6FD6';
+function recipeRows(s){
+  const bw = s.type==='bw', half = v=>Math.round(v*2)/2;
+  const sg = (v,dp=0)=>{ const t=Math.abs(v).toFixed(dp); return v>1e-4 ? '+'+t : v<-1e-4 ? '−'+t : (0).toFixed(dp); };
+  const tw = v=>Math.abs(v)<.25 ? '0' : sg(half(v),1)+(v>0?' warm':' cool');
+  const rgb = a=>'R'+sg(a[0]*100)+' G'+sg(a[1]*100)+' B'+sg(a[2]*100);
+  const R = [];   // [icon, letter, color, label, value]
+  R.push(['can','','','Box speed','ISO '+s.iso]);
+  R.push(['dr','','','Dynamic range', s.sh<.9 ? 'DR400' : s.sh<1.05 ? 'DR200' : 'DR100']);
+  R.push(['grain','','','Grain',(s.grain/.011).toFixed(1)]);
+  R.push(['gsize','','','Grain size','×'+s.gsize.toFixed(2)]);
+  R.push(['gsharp','','','Grain sharpness',(s.gsharp*10).toFixed(1)]);
+  if(!bw) R.push(['gcolor','','','Grain color',(s.gchroma*10).toFixed(1)]);
+  R.push(['hal','','','Halation',(s.hal*10).toFixed(1)]);
+  R.push(['bloom','','','Bloom',(s.bloom*100).toFixed(1)]);
+  if(!bw){
+    const wr=Math.round((s.wb[0]-1)*50), wb=Math.round((s.wb[2]-1)*50);
+    R.push(['wb','','','White balance',`${s.wb[2]>s.wb[0]+.15?'Tungsten':'Daylight'}, R${sg(wr)} B${sg(wb)}`]);
+  }
+  R.push(['hiTone','','','Highlight tone',sg(half((s.sh-1)*10),1)]);
+  R.push(['shTone','','','Shadow tone',sg(half((s.toe-1)*10),1)]);
+  R.push(['contrast','','','Contrast',sg(half((s.c-1)*16),1)]);
+  R.push(['black','','','Black point',(blackOf(s)*100).toFixed(1)]);
+  if(bw){
+    [['Red response','R',RRED],['Green response','G',RGRN],['Blue response','B',RBLU]].forEach(([k,l,c],i)=>R.push(['',l,c,k,Math.round(s.bw[i]*100)+'%']));
+  } else {
+    R.push(['color','','','Color',sg(half((s.sat-1)*8),1)]);
+    R.push(['hiTint','','','Highlight tint',tw((s.hiT[0]-s.hiT[2])*100)]);
+    R.push(['shTint','','','Shadow tint',tw((s.shT[0]-s.shT[2])*100)]);
+    if(s.mat) R.push(['chan','','','Color shift','On']);
+    if(s.xu) R.push(['under','','','Underexposed drift',rgb(s.xu)]);
+    if(s.xo) R.push(['over','','','Overexposed drift',rgb(s.xo)]);
+  }
+  R.push(['vig','','','Vignette',(s.vig*10).toFixed(1)]);
+  return R;
+}
+function recipeHTML(s){
+  return `<dl class="rcp">${recipeRows(s).map(([ic,l,c,k,v])=>`<div><dt><span class="ri" aria-hidden="true"${c?` style="color:${c}"`:''}>${ic?`<svg viewBox="0 0 256 256"><path d="${RICON[ic]}"/></svg>`:`<b${l.length>1?' class="sm"':''}>${l}</b>`}</span>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
+}
 function showFilmInfo(s, fromSheet){
   if(s.none){ openInfo('No film', `<div class="ihead"><div class="ittl"><small>Digital</small><b>No film</b></div></div><p class="inote">The straight, unprocessed picture from the camera. No curve, color, grain or halation is applied.</p>`); return; }
-  const rows = filmRecipe(s).map(([k,v,raw,q])=>`<div class="irow"><dt>${k}</dt><dd>${v}${q?sliderHTML(q):''}${raw?`<small>${raw}</small>`:''}</dd></div>`).join('');
   openInfo('Film', `<div class="ihead"><div class="box ibox"></div><div class="ittl"><small>${s.maker}</small><b>${s.name}</b><span>${GROUPS[s.type]} · ISO ${s.iso}</span></div></div>
     ${NOW_NAME[s.id]?`<p class="inote">Now called ${NOW_NAME[s.id]}.</p>`:''}${FILM_DETAIL[s.id]?`<ul class="ilist"><li><b>ISO:</b> ${FILM_DETAIL[s.id].iso}</li><li><b>Best for:</b> ${FILM_DETAIL[s.id].best}</li><li><b>Look:</b> ${FILM_DETAIL[s.id].look}</li></ul>`:`<p class="inote">${s.note}</p>`}
-    <h3 class="isec">Recipe</h3><dl class="ispec">${rows}</dl>
+    <h3 class="isec">Recipe</h3>${recipeHTML(s)}
     <p class="ifine">${FILM_LATITUDE[s.type]} Setting the ISO dial away from box speed pushes or pulls the roll: contrast and grain rise when pushed.</p>`, fromSheet ? ()=>{} : null, fromSheet);
   boxStyle($('infoBody').querySelector('.ibox'), s);
 }
@@ -3086,7 +3112,7 @@ async function fire(opt={}){
   const s = st.stock;
   const geo = st.geo && Date.now()-st.geo.t < 15*60e3 ? Object.assign({}, st.geo) : null;
   const shot = {url:'', lens: st.lens.f+'mm', lensName: st.lens.name, stock:s, n: st.roll.length - st.rollStart + 1, f:N, t:m.t, expo:m.expo, portrait: A<1,
-    id: nextShotId(), time: Date.now(), geo, iso: st.isoSet};
+    id: nextShotId(), time: Date.now(), geo, iso: st.isoSet, w, h};
   st.roll.push(shot);
   const ready = blob=>{
     if(blob){ shot.blob = blob; shot.url = URL.createObjectURL(blob); } else shot.url = snap.toDataURL('image/jpeg', 0.92);
@@ -3146,7 +3172,7 @@ const shotDB = (()=>{
 })();
 const findStock = id=> id==='none' ? NOFILM : (STOCKS.find(x=>x.id===id) || DEF_STOCK);
 function saveShot(r){
-  const {bUrl, stock, url, _buf, ...rest} = r;
+  const {bUrl, bN, stock, url, _buf, ...rest} = r;
   if(!r.blob) rest.url = url;   // older frames were kept as data URLs
   shotDB.put(Object.assign(rest, {stockId: stock.id})).catch(()=>toast('Couldn\'t keep this frame on the device. Save it to Photos.', 3000));
 }
@@ -3157,20 +3183,33 @@ async function restoreRoll(){
     if(!saved.length) return;
     const have = new Set(st.roll.map(r=>r.id));
     const old = saved.filter(r=>!have.has(r.id)).map(({stockId, ...r})=>Object.assign(r, {stock: findStock(stockId)}, r.blob ? {url: URL.createObjectURL(r.blob)} : {}));
-    st.roll = old.concat(st.roll); st.rollStart += old.length;   // earlier frames, a fresh roll in the camera
+    st.roll = old.concat(st.roll); st.rollStart += old.length;
+    // the roll in the camera carries on from the last saved frame when it's the same stock and not yet full
+    const start = numberRoll(), tail = st.roll[st.roll.length-1];
+    if(tail && tail.stock.id===st.stock.id && tail.n<36) st.rollStart = start;
     const last = st.roll[st.roll.length-1]; if(last) $('rollBtn').style.backgroundImage = `url(${last.url})`;
     syncUI(); renderRoll();
   }catch(e){ console.warn('restore', e); }
 }
 
 /* ========================================================= roll + lightbox */
+/* Frames number on from the one before for as long as the stock stays the same, whatever day they were
+   taken; a new stock or a full roll of 36 starts again at 1. Returns where the last roll starts. */
+function numberRoll(){
+  let start=0;
+  st.roll.forEach((r,i)=>{ const p=st.roll[i-1];
+    if(!p || p.stock.id!==r.stock.id || p.n>=36){ r.n=1; start=i; } else r.n=p.n+1;
+    if(r.bN!==r.n){ r.bUrl=null; r.bN=r.n; } });
+  return start;
+}
 function renderRoll(){
   const g=$('rollGrid');
   $('rollTitle').textContent = `${st.roll.length} ${st.roll.length===1?'frame':'frames'}`;
   if(!st.roll.length){ g.innerHTML = `<div class="empty">No frames yet.<br>Press the shutter to take one.</div>`; return; }
-  g.innerHTML = st.roll.map((r,i)=>{ const p=st.roll[i-1], n=r.n||i+1;
-    // a new roll (different stock, or the count started over) is a separate strip
-    const cut = i>0 && (p.stock.id!==r.stock.id || n<=(p.n||i));
+  numberRoll();
+  g.innerHTML = st.roll.map((r,i)=>{ const n=r.n;
+    // a new roll (a different stock, or the last one ran out at 36) starts a separate strip
+    const cut = i>0 && n===1;
     const e=edgeSVG({...r, n});
     return `<button class="frame ${r.stock.type==='bw'?'bw':''} ${r.portrait?'p':''}${cut?' cut':''}" data-i="${i}" aria-label="Open frame ${i+1}, ${r.stock.none?'digital':r.stock.maker+' '+r.stock.name}">${e.svg}<img src="${r.url}" alt=""></button>`; }).join('');
   g.querySelectorAll('.frame').forEach(f=>f.onclick=()=>openShot(+f.dataset.i));
@@ -3199,36 +3238,47 @@ async function borderUrl(r){
   return r.bUrl;
 }
 st.border = false; // film border option removed from the viewer
-let lbShot=null, lbIdx=-1, delTO=0;
+let lbShot=null, lbIdx=-1, delTO=0, lbRecipeOpen=false;
+const fmtPx = (w,h)=>`${w} × ${h} · ${Math.round(w*h/1e5)/10} MP`;
+const fmtBytes = b=> b>=1e6 ? (b/1e6).toFixed(1)+' MB' : Math.max(1,Math.round(b/1e3))+' KB';
 function buildStrip(){
   // every frame sits side by side in one scrolling strip, like film on a light table
   const stg=$('lbStage');
   stg.innerHTML = st.roll.map((r,i)=>`<div class="slide" data-i="${i}"><img src="${r.url}" alt="${shotLabel(r)}" draggable="false"></div>`).join('');
   const strip=$('lbStrip');
   strip.innerHTML = st.roll.map((r,i)=>`<button data-i="${i}" aria-label="${shotLabel(r)}" style="background-image:url(${r.url})"></button>`).join('');
-  strip.querySelectorAll('button').forEach(b=>b.dataset.bg=b.style.backgroundImage);
-  strip.querySelectorAll('button').forEach(b=>b.onclick=()=>showShot(+b.dataset.i, true));
+  strip.querySelectorAll('button').forEach(b=>b.onclick=()=>{ TS.drive='stage'; showShot(+b.dataset.i, true); });
+  TS.big=new Map(); TS.amt=1; TS.drive='stage';
 }
-/* the selected thumbnail widens and its neighbours make room. Laid out once, then animated with
-   transform (neighbours) and clip-path (the two thumbnails changing width): no layout per frame. */
+/* Thumbnail strip, after iOS Photos. While the photos are swiped, the strip follows the swipe position
+   continuously: the frame you're moving toward opens up (wider, with room around it) as the one you're
+   leaving closes, so there is no jump at the switch. Drag the strip itself to scrub: the thumbnails sit
+   evenly, the photo above jumps to whichever is centered, and on release that one opens up. */
+const TS = {drive:'stage', big:new Map(), amt:1, set:-1, end:0, anim:0, pos:0};
+const TW=34, TX=24, TM=1, TMX=5, PITCH=TW+2*TM;
+function stripLayout(pos, amt){
+  const sp=$('lbStrip'), th=sp.children; if(!th.length) return;
+  TS.pos=pos; TS.amt=amt;
+  const want=new Map();
+  if(amt>0) for(let i=Math.floor(pos); i<=Math.ceil(pos); i++){ const f=Math.max(0,1-Math.abs(i-pos))*amt; if(th[i] && f>0) want.set(i,f); }
+  TS.big.forEach((f,i)=>{ if(!want.has(i) && th[i]){ th[i].style.width=''; th[i].style.margin=''; } });
+  want.forEach((f,i)=>{ th[i].style.width=(TW+TX*f)+'px'; th[i].style.margin=`0 ${TM+TMX*f}px`; });
+  TS.big=want;
+  const on=Math.round(pos); for(const b of sp.querySelectorAll('button.on')) if(+b.dataset.i!==on) b.classList.remove('on');
+  th[on] && th[on].classList.add('on');
+  // keep the swipe position centered: between two thumbnails' centers by how far the swipe has got
+  const i0=Math.max(0,Math.min(th.length-1,Math.floor(pos))), i1=Math.min(th.length-1,i0+1), fr=pos-i0;
+  const c=k=>th[k].offsetLeft+th[k].offsetWidth/2, x=c(i0)+(c(i1)-c(i0))*fr - sp.clientWidth/2;
+  TS.set=Math.round(Math.max(0,x)); sp.scrollLeft=TS.set;
+}
+function stripOpen(){ // ease the centered thumbnail open after a scrub
+  cancelAnimationFrame(TS.anim); const t0=performance.now(), from=TS.amt, pos=TS.pos;
+  if(reduceMotion()){ stripLayout(pos,1); return; }
+  TS.opening=true;
+  const step=now=>{ const k=Math.min(1,(now-t0)/220), e=1-Math.pow(1-k,3); stripLayout(pos, from+(1-from)*e); if(k<1) TS.anim=requestAnimationFrame(step); else TS.opening=false; };
+  TS.anim=requestAnimationFrame(step);
+}
 const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-function flipStrip(btns, change){
-  btns=[...btns]; if(reduceMotion() || !btns.length || !btns[0].animate){ change(); return; }
-  const A=btns.map(b=>b.getBoundingClientRect()); change(); const Z=btns.map(b=>b.getBoundingClientRect());
-  const ease='cubic-bezier(.25,1,.5,1)', dur=200;
-  btns.forEach((b,k)=>{ const a=A[k], z=Z[k], dx=(a.left+a.width/2)-(z.left+z.width/2);
-    if(Math.abs(dx)<.5 && Math.abs(a.width-z.width)<.5) return;
-    if(Math.abs(a.width-z.width)<.5){ b.animate([{transform:`translateX(${dx}px)`},{transform:'none'}], {duration:dur, easing:ease}); return; }
-    // width changes: draw the photo on a layer as wide as the larger of the two, clipped to the visible width
-    const W=Math.max(a.width,z.width), cl=w=>`inset(0 ${(W-w)/2}px round 4px)`, L=document.createElement('i');
-    // the photo always comes from data-bg: reading the button's own background mid-animation would give 'none'
-    const bg=b.dataset.bg||b.style.backgroundImage; b.querySelectorAll('.flip').forEach(e=>e.remove());
-    L.className='flip'; L.style.backgroundImage=bg; L.style.width=W+'px'; L.style.left=(z.width-W)/2+'px';
-    b.style.backgroundImage='none'; b.appendChild(L);
-    L.animate([{transform:`translateX(${dx}px)`, clipPath:cl(a.width)},{transform:'none', clipPath:cl(z.width)}], {duration:dur, easing:ease})
-      .finished.catch(()=>{}).then(()=>{ L.remove(); if(!b.querySelector('.flip')) b.style.backgroundImage=bg; });
-  });
-}
 function setMeta(i){
   const r=st.roll[i]; if(!r) return;
   lbIdx=i; lbShot=r;
@@ -3236,12 +3286,16 @@ function setMeta(i){
   $('lbDate').textContent = fmtWhen(r.time);
   const ev=Math.abs(r.expo)<.05 ? '0' : (r.expo>0?'+':'−')+Math.abs(r.expo).toFixed(1);   // true minus, matching the dial scales; no sign on zero
   const row=(k,v)=>`<div><dt>${k}</dt><dd>${v}</dd></div>`;
-  $('lbInfo').innerHTML = row('Film', r.stock.none?'No film':r.stock.maker+' '+r.stock.name) + row('Film speed', 'ISO '+(r.iso||r.stock.iso))
+  const film = r.stock.none ? row('Film', 'No film')
+    : `<div class="lbfilm"><details${lbRecipeOpen?' open':''}><summary><span class="k">Film</span><span class="v">${r.stock.maker} ${r.stock.name}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></summary>${recipeHTML(r.stock)}</details></div>`;
+  const bytes = r.blob ? r.blob.size : r.url && r.url.startsWith('data:') ? Math.round((r.url.length - r.url.indexOf(',') - 1)*3/4) : 0;
+  $('lbInfo').innerHTML = film + row('Film speed', 'ISO '+(r.iso||r.stock.iso))
     + row('Lens', r.lensName||r.lens) + row('Aperture', fN(r.f)) + row('Shutter', fmtT(r.t)) + row('Exposure', ev+' EV')
-    + row('Taken', fmtWhen(r.time)) + (r.geo ? row('Location', fmtGeo(r.geo)) : '');
-  const th=$('lbStrip').querySelectorAll('button'); flipStrip(th, ()=>th.forEach((b,k)=>b.classList.toggle('on', k===i)));
-  // scroll only the strip: scrollIntoView also scrolls the viewer itself, which can push the top bar off screen
-  if(th[i]){ const sp=$('lbStrip'); sp.scrollTo({left: th[i].offsetLeft - (sp.clientWidth - th[i].offsetWidth)/2, behavior:'smooth'}); }
+    + row('Taken', fmtWhen(r.time)) + `<div><dt>Size</dt><dd id="lbPx">${r.w ? fmtPx(r.w, r.h) : '…'}</dd></div>`
+    + (bytes ? row('File size', fmtBytes(bytes)) : '') + (r.geo ? row('Location', fmtGeo(r.geo)) : '');
+  if(!r.w) loadImg(r.url).then(im=>{ r.w=im.naturalWidth; r.h=im.naturalHeight; if(lbShot===r && $('lbPx')) $('lbPx').textContent=fmtPx(r.w, r.h); }).catch(()=>{});
+  const det=$('lbInfo').querySelector('details');
+  if(det) det.addEventListener('toggle', ()=>{ lbRecipeOpen=det.open; haptic(3); if(lbEl.classList.contains('info')) measureInfo(); });
   $('lbConfirm').classList.remove('on');
   $('lbDel').classList.remove('arm');
 }
@@ -3250,6 +3304,7 @@ function showShot(i, smooth){
   const r0=st.roll[i]; if(r0.blob && !r0._buf) r0.blob.arrayBuffer().then(b=>{ r0._buf=new Uint8Array(b); }).catch(()=>{});
   setMeta(i);
   stg.scrollTo({left:i*stg.clientWidth, behavior: smooth ? 'smooth' : 'instant'});
+  if(!smooth){ cancelAnimationFrame(TS.anim); stripLayout(i, 1); }
 }
 function openShot(i){ buildStrip(); $('lightbox').classList.add('on'); requestAnimationFrame(()=>showShot(i)); trapOpen($('lightbox'), $('lbClose')); }
 function closeShot(){ if(!$('lightbox').classList.contains('on')) return; $('lightbox').classList.remove('on'); $('lbConfirm').classList.remove('on');
@@ -3257,10 +3312,25 @@ function closeShot(){ if(!$('lightbox').classList.contains('on')) return; $('lig
 $('lbClose').onclick = ()=>{ renderRoll(); closeShot(); };
 
 { // the strip scrolls natively; keep the title and details on whichever frame is centered
-  const stg=$('lbStage'); let raf=0;
+  const stg=$('lbStage'), sp=$('lbStrip'); let raf=0, sraf=0, touching=false;
   stg.addEventListener('scroll', ()=>{ cancelAnimationFrame(raf); raf=requestAnimationFrame(()=>{
-    const i=Math.round(stg.scrollLeft/Math.max(1,stg.clientWidth));
-    if(i!==lbIdx && st.roll[i]){ setMeta(i); haptic(2); } }); }, {passive:true});
+    const pos=stg.scrollLeft/Math.max(1,stg.clientWidth), i=Math.round(pos);
+    if(TS.drive==='stage' && !(TS.opening && Math.abs(pos-TS.pos)<.01)){ TS.opening=false; cancelAnimationFrame(TS.anim); stripLayout(Math.max(0,Math.min(st.roll.length-1,pos)), 1); }
+    if(i!==lbIdx && st.roll[i]){ setMeta(i); if(TS.drive==='stage') haptic(2); } }); }, {passive:true});
+  // scrubbing: a scroll of the strip that we didn't set ourselves (finger, trackpad or wheel)
+  const scrubStart=()=>{ if(TS.drive==='strip') return; TS.drive='strip'; cancelAnimationFrame(TS.anim);
+    const i=Math.round(TS.pos); stripLayout(i, 0); };
+  const scrubEnd=()=>{ clearTimeout(TS.end); TS.end=setTimeout(()=>{ if(touching || TS.drive!=='strip') return;
+    const i=Math.round(TS.pos); stg.scrollTo({left:i*stg.clientWidth, behavior:'instant'}); TS.drive='stage'; stripOpen(); }, 140); };
+  sp.addEventListener('touchstart', ()=>{ touching=true; }, {passive:true});
+  sp.addEventListener('touchend', ()=>{ touching=false; scrubEnd(); }, {passive:true});
+  sp.addEventListener('touchcancel', ()=>{ touching=false; scrubEnd(); }, {passive:true});
+  sp.addEventListener('scroll', ()=>{ if(Math.abs(sp.scrollLeft-TS.set)<1.5) return;
+    scrubStart(); cancelAnimationFrame(sraf); sraf=requestAnimationFrame(()=>{
+      const n=st.roll.length, pos=Math.max(0,Math.min(n-1,(sp.scrollLeft+sp.clientWidth/2-(sp.clientWidth/2-TW/2)-TW/2-TM)/PITCH)), i=Math.round(pos);
+      TS.pos=pos; TS.set=sp.scrollLeft;
+      if(i!==lbIdx && st.roll[i]){ setMeta(i); stg.scrollTo({left:i*stg.clientWidth, behavior:'instant'}); haptic(2); }
+    }); scrubEnd(); }, {passive:true});
   window.addEventListener('keydown', e=>{ if(!$('lightbox').classList.contains('on')) return;
     if(e.key==='ArrowRight' && lbIdx<st.roll.length-1) showShot(lbIdx+1, true);
     if(e.key==='ArrowLeft' && lbIdx>0) showShot(lbIdx-1, true);
@@ -3286,10 +3356,16 @@ $('lbInfoX').onclick = ()=>{ setInfo(false); $('lbInfoBtn').focus({preventScroll
 }
 { // pull the photo up to slide the info out from underneath it; pull down to put it away. Follows the finger.
   let g=null;
-  const down=e=>{ g={y:e.clientY, x:e.clientX, t:performance.now(), on:false, base: lbEl.classList.contains('info') ? infoH() : 0, id:e.pointerId}; };
+  const down=e=>{ const sc=e.target.closest && e.target.closest('.lb-info-in');
+    if(e.target.closest && e.target.closest('summary')) return;
+    g={y:e.clientY, x:e.clientX, t:performance.now(), on:false, base: lbEl.classList.contains('info') ? infoH() : 0, id:e.pointerId,
+      sc: sc && sc.scrollHeight > sc.clientHeight + 1 ? sc : null}; };
   const move=e=>{ if(!g || e.pointerId!==g.id) return; const dy=e.clientY-g.y, dx=e.clientX-g.x;
-    if(!g.on){ if(Math.abs(dy)<8 || Math.abs(dy)<Math.abs(dx)*1.3){ if(Math.abs(dx)>12) g=null; return; } g.on=true; if(!g.base) measureInfo(); lbEl.classList.add('idrag'); }
-    const H=infoH(); let p=g.base-dy; if(p<0) p=p/4; if(p>H) p=H+(p-H)/4; g.p=p; lbEl.style.setProperty('--p', p+'px'); };
+    if(!g.on){ if(Math.abs(dy)<8 || Math.abs(dy)<Math.abs(dx)*1.3){ if(Math.abs(dx)>12) g=null; return; }
+      if(g.sc && (dy<0 || g.sc.scrollTop>0)){ g=null; return; }   // the card scrolls its own content first
+      g.on=true; if(!g.base) measureInfo(); lbEl.classList.add('idrag'); }
+    const H=infoH(); let p=g.base-dy; if(p<0) p=p/4; if(p>H) p=H+(p-H)/4; g.p=p; lbEl.style.setProperty('--p', p+'px');
+    lbEl.style.setProperty('--sf', String(Math.max(0, 1 - p/40))); };
   const up=()=>{ if(!g) return; const d=g; g=null; if(!d.on) return; const H=infoH(), v=(d.base-d.p)/Math.max(1,performance.now()-d.t);
     setInfo(v<-0.35 ? true : v>0.35 ? false : d.p > H*0.4); };
   [$('lbStage'), $('lbInfoSheet')].forEach(el=>{ el.addEventListener('pointerdown', down); el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); });
@@ -3300,7 +3376,7 @@ $('lbDel').onclick = e=>{ e.stopPropagation(); const c=$('lbConfirm'), r=$('lbDe
 document.addEventListener('pointerdown', e=>{ const c=$('lbConfirm'); if(c.classList.contains('on') && !e.target.closest('#lbConfirm, #lbDel')) c.classList.remove('on'); }, true);
 $('lbConfirmDel').onclick = ()=>{ $('lbConfirm').classList.remove('on'); const b=$('lbDel');
   const i=lbIdx;
-  const gone=st.roll[i]; st.roll.splice(i,1); if(i<st.rollStart) st.rollStart--; if(gone){ shotDB.del(gone.id).catch(()=>{}); if(gone.blob) setTimeout(()=>URL.revokeObjectURL(gone.url), 1000); }
+  const gone=st.roll[i]; st.roll.splice(i,1); if(i<st.rollStart) st.rollStart--; numberRoll(); if(gone){ shotDB.del(gone.id).catch(()=>{}); if(gone.blob) setTimeout(()=>URL.revokeObjectURL(gone.url), 1000); }
   const last=st.roll[st.roll.length-1]; $('rollBtn').style.backgroundImage = last ? `url(${last.url})` : '';
   syncUI(); renderRoll(); haptic(12);
   if(!st.roll.length){ closeShot(); return; }
