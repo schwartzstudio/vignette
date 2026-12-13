@@ -1219,6 +1219,10 @@ body.panel-full .seg.one{margin-top:12px}
 .ob.vf{display:block;padding:0;overflow:hidden;background:#0b0b0b;color:#ece7dc;touch-action:none;-webkit-user-select:none;user-select:none;
   --sy:42%;--ww:350px;--cap:137px;--fs:190px}
 .vf-half{position:absolute;inset:0}
+/* starts black: the title and focus scale fade in once the blurred starting state is drawn and the fonts are in,
+   instead of flashing in focus for a moment while the page loads */
+.ob.vf::after{content:"";position:absolute;inset:0;z-index:20;background:#0b0b0b;pointer-events:none;transition:opacity .7s var(--ease-out)}
+.ob.vf.ready::after{opacity:0}
 .vf-half.t{clip-path:inset(0 0 calc(100% - var(--sy)) 0)}
 .vf-half.b{clip-path:inset(var(--sy) 0 0 0)}
 .vf-bg,.vf-fg{position:absolute;inset:0;will-change:transform,filter}
@@ -3698,6 +3702,9 @@ permState('geolocation').then(s=>{ if(s==='granted') watchGeo(); });
   root.addEventListener('pointerup', end); root.addEventListener('pointercancel', end);
   scale.addEventListener('keydown', e=>{ if(e.key==='ArrowRight'){ e.preventDefault(); setP(p+.25); } else if(e.key==='ArrowLeft'){ e.preventDefault(); setP(p-.25); } });
   buildScale(); render(); layout();
+  // reveal once the subtitle and scale numbers have their font (capped, so a slow network never leaves it black)
+  Promise.race([fontsCss.then(()=>document.fonts.load('600 20px "Barlow Condensed"')), new Promise(r=>setTimeout(r,2500))])
+    .catch(()=>{}).then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>root.classList.add('ready'))));
   let rz=0; window.addEventListener('resize', ()=>{ clearTimeout(rz); rz=setTimeout(layout,150); });
   if(reduceMotion()) lock();
 })();
